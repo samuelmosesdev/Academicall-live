@@ -1,0 +1,30 @@
+{
+	"appId": "com.uofa.readers",
+	"appName": "Academicall",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchAutoHide": false,
+			"backgroundColor": "#0F0326",
+			"showSpinner": false,
+			"androidSplashResourceName": "splash",
+			"androidScaleType": "CENTER_CROP"
+		},
+		"StatusBar": {
+			"style": "LIGHT",
+			"backgroundColor": "#0F0326",
+			"overlaysWebView": false
+		},
+		"SystemBars": {
+			"insetsHandling": "css",
+			"style": "DARK"
+		}
+	},
+	"android": {
+		"allowMixedContent": false,
+		"backgroundColor": "#0F0326"
+	}
+}

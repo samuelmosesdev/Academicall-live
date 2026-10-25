@@ -21,6 +21,7 @@ import {
   Compass,
   Shield,
   Target,
+  MonitorCheck,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isHouseLeader, isNewsAgent, isSecretary } from "../lib/roles";
@@ -61,6 +62,7 @@ const ASPIRANT_NAV = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
   { label: "Aspirant House", icon: Compass, to: "/dashboard/house", badgeKey: "house" },
   { label: "My choices", icon: Target, to: "/dashboard/choices" },
+  { label: "UTME CBT", icon: MonitorCheck, to: "/dashboard/utme" },
   { label: "News", icon: Newspaper, to: "/news" },
   { label: "Practice/CBT", icon: ClipboardCheck, to: "/dashboard/practice" },
   { label: "Vault", icon: ShieldCheck, to: "/dashboard/vault" },

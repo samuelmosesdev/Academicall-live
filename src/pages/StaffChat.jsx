@@ -622,7 +622,7 @@ export default function StaffChat() {
 
                 {m.replyTo && !isDeleted && (
                   <div
-                    className={`mb-1 rounded-xl border-l-2 border-accent/60 bg-bg-panel-alt/80 px-2.5 py-1.5 text-left text-xs ${
+                    className={`mb-1 rounded-md border border-border-subtle bg-bg-panel-alt/80 px-2.5 py-1.5 text-left text-xs ${
                       mine ? "ml-auto" : ""
                     }`}
                   >

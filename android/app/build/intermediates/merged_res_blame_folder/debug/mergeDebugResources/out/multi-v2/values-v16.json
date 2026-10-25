@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.uofa.readers.app-mergeDebugResources-26:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\ALL AtoZ\\.gradle\\caches\\8.14.5\\transforms\\2cadd32395316748f28df2b48b427983\\transformed\\appcompat-1.7.1\\res\\values-v16\\values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}

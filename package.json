@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint src",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:pages-functions": "node --test functions/_shared/og.test.mjs",
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name academicall"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -55,7 +57,8 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "^8.1.1"
+    "vite": "^8.1.1",
+    "wrangler": "^4.151.1"
   },
   "overrides": {
     "@google-cloud/pubsub": "^6.1.0",

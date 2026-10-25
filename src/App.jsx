@@ -48,6 +48,8 @@ import StudentDocuments from "./pages/StudentDocuments";
 import StudentCourseReading from "./pages/StudentCourseReading";
 import DocumentReader from "./pages/DocumentReader";
 import StudentPractice from "./pages/StudentPractice";
+import UtmeCbt from "./pages/UtmeCbt";
+import UtmeExam from "./pages/UtmeExam";
 import StudentUpgrade from "./pages/StudentUpgrade";
 import StudentTimetable from "./pages/StudentTimetable";
 import StudentNotifications from "./pages/StudentNotifications";
@@ -340,6 +342,15 @@ export default function App() {
             </Route>
 
             <Route
+              path="/utme/exam"
+              element={
+                <ProtectedRoute requiredRole={["user", "courseRep", "newsAgent", "aspirant"]}>
+                  <UtmeExam />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/dashboard"
               element={
                 <ProtectedRoute requiredRole={["user", "courseRep", "newsAgent", "aspirant"]}>
@@ -357,6 +368,7 @@ export default function App() {
               <Route path="reading-hub/doc/:docId" element={<StudentOnly><DocumentReader /></StudentOnly>} />
               <Route path="reading-hub/:courseCode" element={<StudentOnly><StudentCourseReading /></StudentOnly>} />
               <Route path="practice" element={<StudentPractice />} />
+              <Route path="utme" element={<UtmeCbt />} />
               <Route path="upgrade" element={<StudentUpgrade />} />
               <Route path="timetable" element={<StudentOnly><StudentTimetable /></StudentOnly>} />
               <Route path="notifications" element={<StudentNotifications />} />
