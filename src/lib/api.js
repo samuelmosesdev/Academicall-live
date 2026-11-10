@@ -106,6 +106,10 @@ export const usersApi = {
     ),
 };
 
+export const adminStatsApi = {
+  overview: () => api("/admin/stats/overview"),
+  growth: (months = 6) => api(`/admin/stats/growth?months=${encodeURIComponent(months)}`),
+};
 export const documentsApi = {
   list: () => api("/documents"),
   get: (id) => api(`/documents/${id}`),

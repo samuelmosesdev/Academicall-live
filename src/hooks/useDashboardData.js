@@ -1,25 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { usersApi, documentsApi, activityApi, subscriptionsApi } from "../lib/api";
+import { adminStatsApi, documentsApi, activityApi, subscriptionsApi } from "../lib/api";
 
 /**
  * Live admin dashboard data.
  *
- * Every value here is driven by Firestore `onSnapshot` listeners, so the
- * dashboard re-renders automatically the moment a document is added,
- * edited, or removed in Firestore -- no page refresh, no static numbers.
- *
- * Firestore collections expected:
- *  - users            { name, email, role, plan: 'free' | 'annual', createdAt }
- *  - agents           { name, email, status: 'active' | 'inactive', createdAt }
- *  - documents        { title, uploadedBy, createdAt }
- *  - subscriptions    { userId, status: 'active' | 'expired', plan, startedAt }
- *  - activityLog      { userName, avatarUrl, action, detail, status, createdAt }
+ * Uses API totals for user counts and growth, independent of the directory page limit.
+ * Failures are shown on the dashboard with a retry action.
  */
 export function useDashboardData() {
   const { authMode } = useAuth();
-  const [users, setUsers] = useState([]);
-  const [agents, setAgents] = useState([]);
+  const [overview, setOverview] = useState(null);
+  const [growthCounts, setGrowthCounts] = useState([]);
   const [documentsCount, setDocumentsCount] = useState(0);
   const [activeSubscriptions, setActiveSubscriptions] = useState(0);
   const [recentActivity, setRecentActivity] = useState([]);
@@ -30,30 +22,43 @@ export function useDashboardData() {
     setLoading(true);
     setError("");
     try {
-      const [userResult, documentResult, activityResult, subscriptionResult] =
+      const [overviewResult, growthResult, documentResult, activityResult, subscriptionResult] =
         await Promise.allSettled([
-          usersApi.list(),
+          adminStatsApi.overview(),
+          adminStatsApi.growth(6),
           documentsApi.list(),
           activityApi.list("limit=6"),
           subscriptionsApi.count(),
         ]);
+      if (overviewResult.status === "rejected" || growthResult.status === "rejected") {
+        throw overviewResult.status === "rejected" ? overviewResult.reason : growthResult.reason;
+      }
 
-      if (userResult.status === "rejected") throw userResult.reason;
-
-      const userData = userResult.value;
+      const overviewData = overviewResult.value;
+      const growthData = growthResult.value;
       const documentData = documentResult.status === "fulfilled" ? documentResult.value : {};
       const activityData = activityResult.status === "fulfilled" ? activityResult.value : {};
       const subscriptionData = subscriptionResult.status === "fulfilled" ? subscriptionResult.value : {};
-      const userList = userData.users || [];
-      setUsers(userList);
-      setAgents(userList.filter((user) => ["agent", "alphaAgent"].includes(user.role)));
+      for (const [label, result] of [
+        ["dashboard totals", overviewResult],
+        ["dashboard growth", growthResult],
+        ["documents", documentResult],
+        ["activity", activityResult],
+        ["subscriptions", subscriptionResult],
+      ]) {
+        if (result.status === "rejected" && label !== "dashboard totals" && label !== "dashboard growth") {
+          console.error(`Failed to load admin dashboard ${label}`, result.reason);
+        }
+      }
+      setOverview(overviewData);
+      setGrowthCounts(growthData.months || []);
       setDocumentsCount((documentData.documents || []).length);
       setRecentActivity(activityData.activities || activityData.activity || []);
       setActiveSubscriptions(subscriptionData.count || 0);
     } catch (err) {
       console.error("[useDashboardData] API load failed:", err);
-      setUsers([]);
-      setAgents([]);
+      setOverview(null);
+      setGrowthCounts([]);
       setDocumentsCount(0);
       setRecentActivity([]);
       setActiveSubscriptions(0);
@@ -71,49 +76,39 @@ export function useDashboardData() {
   }, [authMode, loadApi]);
 
   const kpis = useMemo(() => {
-    const activeAgents = agents.filter((a) => a.status === "active").length;
     return {
-      totalUsers: users.length,
-      activeAgents,
+      totalUsers: overview?.totalUsers ?? 0,
+      activeAgents: overview?.activeAgents ?? 0,
       documentsUploaded: documentsCount,
       activeSubscriptions,
     };
-  }, [users, agents, documentsCount, activeSubscriptions]);
+  }, [overview, documentsCount, activeSubscriptions]);
 
   const freeVsPaid = useMemo(() => {
-    const paid = users.filter((u) => u.plan === "annual").length;
-    const free = users.length - paid;
-    const total = users.length || 1;
+    const paid = overview?.paid || 0;
+    const free = overview?.free || 0;
+    const total = overview?.totalUsers || 1;
     return {
       paid,
       free,
       paidPct: Math.round((paid / total) * 100),
       freePct: Math.round((free / total) * 100),
     };
-  }, [users]);
+  }, [overview]);
 
   const userGrowth = useMemo(() => {
-    // Group signups by month for the last 12 months into a running total.
-    const now = new Date();
-    const months = Array.from({ length: 12 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
-      return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleString("default", { month: "short" }), count: 0 };
+    const total = overview?.totalUsers || 0;
+    let running = Math.max(0, total - growthCounts.reduce((sum, month) => sum + month.count, 0));
+    return growthCounts.map(({ month, count }) => {
+      running += count;
+      const date = new Date(`${month}-01T00:00:00Z`);
+      return {
+        label: date.toLocaleString("default", { month: "short", timeZone: "UTC" }),
+        users: running,
+        new: count,
+      };
     });
-    const indexByKey = Object.fromEntries(months.map((m, i) => [m.key, i]));
-
-    users.forEach((u) => {
-      const created = u.createdAt?.toDate ? u.createdAt.toDate() : u.createdAt ? new Date(u.createdAt) : null;
-      if (!created) return;
-      const key = `${created.getFullYear()}-${created.getMonth()}`;
-      if (key in indexByKey) months[indexByKey[key]].count += 1;
-    });
-
-    let running = 0;
-    return months.map((m) => {
-      running += m.count;
-      return { label: m.label, users: running };
-    });
-  }, [users]);
+  }, [growthCounts, overview]);
 
   return { kpis, freeVsPaid, userGrowth, recentActivity, loading, error, retry: loadApi };
 }
