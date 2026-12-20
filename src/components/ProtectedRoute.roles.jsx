@@ -6,7 +6,7 @@ function homeForRole(role) {
   if (role === "admin") return "/admin";
   if (role === "agent" || role === "alphaAgent") return "/agent";
   // user + courseRep both use student app
-  return "/dashboard";
+  return "/home";
 }
 
 export default function ProtectedRoute({ children, requiredRole }) {

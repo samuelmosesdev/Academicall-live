@@ -522,7 +522,7 @@ export default function UserDashboard() {
         {feedTab === "department" && department && (
           <button
             type="button"
-            onClick={() => navigate("/dashboard/department")}
+            onClick={() => navigate("/department")}
             className="mt-3 text-sm font-semibold text-teal hover:underline inline-flex items-center gap-1"
           >
             Open full Department Hub <ArrowRight size={14} />
@@ -536,7 +536,7 @@ export default function UserDashboard() {
           <h2 className="text-sm font-semibold text-ink-muted">Practice sets</h2>
           <button
             type="button"
-            onClick={() => navigate("/dashboard/practice")}
+            onClick={() => navigate("/practice")}
             className="text-xs font-medium text-teal hover:underline"
           >
             See all →
@@ -555,7 +555,7 @@ export default function UserDashboard() {
             <button
               key={set.courseCode}
               type="button"
-              onClick={() => navigate("/dashboard/practice")}
+              onClick={() => navigate("/practice")}
               className="card-stitch flex flex-col rounded-2xl p-4 text-left transition hover:border-teal/40"
             >
               <span className="inline-block w-fit rounded-md bg-teal-soft px-2 py-0.5 text-xs font-bold tracking-wide text-teal">

@@ -11,10 +11,10 @@ import UtmeCalculator from "../components/utme/UtmeCalculator";
 
 const LETTER_KEYS = { a: 0, b: 1, c: 2, d: 3, e: 4 };
 
-/** Full-screen JAMB-style CBT. The session is built on /dashboard/utme and kept in sessionStorage. */
+/** Full-screen JAMB-style CBT. The session is built on /utme and kept in sessionStorage. */
 export default function UtmeExam() {
   const [session, setSession] = useState(() => liveSession.get());
-  if (!session) return <Navigate to="/dashboard/utme" replace />;
+  if (!session) return <Navigate to="/utme" replace />;
   return session.result ? <UtmeResult session={session} /> : <ExamRoom session={session} setSession={setSession} />;
 }
 
@@ -112,7 +112,7 @@ function ExamRoom({ session, setSession }) {
   }
   async function quit() {
     const ok = await appConfirm("Leave the exam room? Your progress is kept on this device so you can continue.", { confirmLabel: "Leave" });
-    if (ok) navigate("/dashboard/utme");
+    if (ok) navigate("/utme");
   }
 
   // JAMB keyboard: A–E answer, N next, P previous, S submit, F flag
@@ -270,7 +270,7 @@ function UtmeResult({ session }) {
 
   function again() {
     liveSession.clear();
-    navigate("/dashboard/utme");
+    navigate("/utme");
   }
 
   return (
@@ -281,7 +281,7 @@ function UtmeResult({ session }) {
             <img src="/brand/mark-full-color.png" alt="" className="h-8 w-8 rounded-[3px] bg-white p-0.5" />
             <p className="font-logo text-[0.98rem] font-bold">academicall <span className="ml-1 font-sans text-xs font-normal text-white/60">UTME CBT result</span></p>
           </div>
-          <Link to="/dashboard/utme" onClick={() => liveSession.clear()} className="utme-topbtn ml-auto"><LogOut size={16} /><span className="hidden sm:inline">Done</span></Link>
+          <Link to="/utme" onClick={() => liveSession.clear()} className="utme-topbtn ml-auto"><LogOut size={16} /><span className="hidden sm:inline">Done</span></Link>
         </div>
       </header>
 

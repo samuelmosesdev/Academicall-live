@@ -166,7 +166,7 @@ function FoldersHome({ data, onCreate }) {
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
             {folders.map((f) => (
-              <Link key={f.id} to={`/dashboard/vault/${f.id}`} className={`folder-box folder-tone-${f.color} flex min-h-[150px] flex-col justify-between p-4 sm:min-h-[168px] sm:p-5`}>
+              <Link key={f.id} to={`/vault/${f.id}`} className={`folder-box folder-tone-${f.color} flex min-h-[150px] flex-col justify-between p-4 sm:min-h-[168px] sm:p-5`}>
                 <span className="folder-sheets" aria-hidden>{Array.from({ length: Math.min(2, f.fileCount) }).map((_, i) => <span key={i} />)}</span>
                 <div>
                   <Lock size={15} className="mb-2 opacity-50" />
@@ -189,7 +189,7 @@ function FoldersHome({ data, onCreate }) {
             {recent.map((file) => {
               const folder = folders.find((f) => f.id === file.folderId);
               return (
-                <Link key={file.id} to={`/dashboard/vault/${file.folderId}?open=${file.id}`} className="flex items-center gap-3 border-b border-border-light px-4 py-3 last:border-0 hover:bg-bg-hover">
+                <Link key={file.id} to={`/vault/${file.folderId}?open=${file.id}`} className="flex items-center gap-3 border-b border-border-light px-4 py-3 last:border-0 hover:bg-bg-hover">
                   <FileBadge kind={file.kind} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">{file.name}</p>
@@ -227,7 +227,7 @@ function FolderView({ folderId, folders, limits, onChanged }) {
 
   const load = useCallback(async () => {
     try { const r = await vaultApi.files(folderId); setFiles(r.files); }
-    catch (e) { notify.error(e.message); navigate("/dashboard/vault"); }
+    catch (e) { notify.error(e.message); navigate("/vault"); }
   }, [folderId, navigate]);
   useEffect(() => { load(); }, [load]);
 
@@ -288,7 +288,7 @@ function FolderView({ folderId, folders, limits, onChanged }) {
   async function deleteFolder() {
     const n = files?.length || 0;
     if (!(await appConfirm(n ? `Delete “${folder.name}” and the ${n} file${n === 1 ? "" : "s"} inside it? This can't be undone.` : `Delete the empty folder “${folder.name}”?`, { tone: "danger", confirmLabel: "Delete folder" }))) return;
-    try { await vaultApi.deleteFolder(folder.id); onChanged(); navigate("/dashboard/vault"); notify.success("Folder deleted"); }
+    try { await vaultApi.deleteFolder(folder.id); onChanged(); navigate("/vault"); notify.success("Folder deleted"); }
     catch (e) { notify.error(e.message); }
   }
 
@@ -301,7 +301,7 @@ function FolderView({ folderId, folders, limits, onChanged }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/dashboard/vault" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-light bg-card-light text-ink hover:bg-bg-hover" aria-label="Back to folders"><ArrowLeft size={17} /></Link>
+          <Link to="/vault" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-light bg-card-light text-ink hover:bg-bg-hover" aria-label="Back to folders"><ArrowLeft size={17} /></Link>
           <div className="min-w-0">
             <p className="eyebrow text-ink-muted">Vault · Folder</p>
             <h2 className="truncate font-display text-2xl text-ink">{folder.name}</h2>

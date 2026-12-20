@@ -34,7 +34,7 @@ export default function AspirantDashboard() {
         <div className="flex flex-col rounded-[1.25rem] bg-lemon p-6 text-midnight">
           <div className="flex items-center justify-between">
             <span className="eyebrow text-midnight/60">Your choices</span>
-            <Link to="/dashboard/choices" className="inline-flex items-center gap-1 rounded-full bg-midnight px-2.5 py-1 text-xs font-semibold text-lemon"><Settings2 size={11} /> Edit</Link>
+            <Link to="/choices" className="inline-flex items-center gap-1 rounded-full bg-midnight px-2.5 py-1 text-xs font-semibold text-lemon"><Settings2 size={11} /> Edit</Link>
           </div>
           <div className="mt-4 space-y-3">
             {choices.map((c) => (
@@ -45,7 +45,7 @@ export default function AspirantDashboard() {
               </div>
             ))}
             {choices.length < 2 && (
-              <Link to="/dashboard/choices" className="block rounded-2xl border border-dashed border-midnight/30 px-4 py-3 text-sm font-medium text-midnight/70 hover:border-midnight">+ Add a second choice</Link>
+              <Link to="/choices" className="block rounded-2xl border border-dashed border-midnight/30 px-4 py-3 text-sm font-medium text-midnight/70 hover:border-midnight">+ Add a second choice</Link>
             )}
           </div>
           {(meta.utmeScore != null || meta.utmeYear) && (
@@ -58,7 +58,7 @@ export default function AspirantDashboard() {
         <div className="mb-3 flex items-center gap-3"><p className="eyebrow text-text-muted">Your Aspirant Houses</p><span className="h-px flex-1 bg-border-subtle" /></div>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.houses.map((h) => (
-            <Link key={h.id} to={`/dashboard/house/${h.id}`} className="group flex items-center gap-4 rounded-[1.25rem] border border-border-subtle bg-bg-panel p-4 transition hover:border-accent">
+            <Link key={h.id} to={`/house/${h.id}`} className="group flex items-center gap-4 rounded-[1.25rem] border border-border-subtle bg-bg-panel p-4 transition hover:border-accent">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-midnight text-lemon"><Building2 size={20} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-text-primary">{h.name}</span>
@@ -73,12 +73,12 @@ export default function AspirantDashboard() {
             </Link>
           ))}
           {data.houses.length === 0 && (
-            <Link to="/dashboard/choices" className="flex items-center gap-3 rounded-[1.25rem] border border-dashed border-border-strong p-5 text-sm text-text-secondary"><Compass size={18} /> Choose institutions to join their houses</Link>
+            <Link to="/choices" className="flex items-center gap-3 rounded-[1.25rem] border border-dashed border-border-strong p-5 text-sm text-text-secondary"><Compass size={18} /> Choose institutions to join their houses</Link>
           )}
         </div>
       </section>
 
-      <Link to="/dashboard/utme" className="group flex flex-wrap items-center gap-4 rounded-[6px] bg-midnight p-5 text-white sm:p-6">
+      <Link to="/utme" className="group flex flex-wrap items-center gap-4 rounded-[6px] bg-midnight p-5 text-white sm:p-6">
         <span className="min-w-0 flex-1">
           <span className="block font-display text-[1.35rem] leading-tight">UTME CBT practice</span>
           <span className="mt-1 block text-sm text-white/70">36,000+ past questions from 1978 to 2026, by topic or by year, with the JAMB timer and calculator.</span>
@@ -134,7 +134,7 @@ function PinnedBoard({ pinned, first, houses }) {
           <p className="eyebrow text-aqua">Aspirant</p>
           <h1 className="mt-4 font-display text-[2.3rem] font-[350] leading-[1.02] tracking-[-0.035em] sm:text-[3rem]">Welcome, <span className="serif-i text-lemon">{first}.</span></h1>
           <p className="mt-4 max-w-md text-[0.98rem] leading-relaxed text-white/65">When your House Leaders pin screening dates, cut-off marks or tips, they show up right here.</p>
-          {houses[0] && <Link to={`/dashboard/house/${houses[0].id}`} className="mt-7 inline-flex items-center gap-2 rounded-full bg-lemon px-5 py-3 text-sm font-semibold text-midnight">Open {houses[0].name} <ArrowRight size={15} /></Link>}
+          {houses[0] && <Link to={`/house/${houses[0].id}`} className="mt-7 inline-flex items-center gap-2 rounded-full bg-lemon px-5 py-3 text-sm font-semibold text-midnight">Open {houses[0].name} <ArrowRight size={15} /></Link>}
         </div>
       </div>
     );
@@ -144,7 +144,7 @@ function PinnedBoard({ pinned, first, houses }) {
     <div className="relative overflow-hidden rounded-[1.25rem] bg-midnight text-white" onMouseEnter={() => { hold.current = true; }} onMouseLeave={() => { hold.current = false; }}>
       {t.imageUrl && <img key={t.id} src={t.imageUrl} alt="" aria-hidden className="board-fade absolute inset-0 h-full w-full object-cover opacity-35" />}
       <div className="absolute inset-0 bg-gradient-to-r from-midnight via-midnight/90 to-midnight/40" />
-      <Link key={t.id} to={`/dashboard/house/${t.houseId}/t/${t.id}`} className="board-fade relative block p-7 sm:p-9">
+      <Link key={t.id} to={`/house/${t.houseId}/t/${t.id}`} className="board-fade relative block p-7 sm:p-9">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="acx-chip is-lemon"><Pin size={11} /> Pinned</span>
           <span className="text-white/60">{t.house?.name} · {timeAgo(t.pinnedAt || t.createdAt)}</span>

@@ -124,7 +124,7 @@ export default function DashboardHero({ profile, firstName }) {
         ) : (
           <>
             {next ? (
-              <button type="button" onClick={() => navigate("/dashboard/department")} className="group mt-4 w-full rounded-2xl bg-white/55 p-4 text-left transition hover:bg-white/75">
+              <button type="button" onClick={() => navigate("/department")} className="group mt-4 w-full rounded-2xl bg-white/55 p-4 text-left transition hover:bg-white/75">
                 <p className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-midnight/55">Next lecture</p>
                 <p className="mt-1 font-display text-[1.55rem] font-[420] leading-none tracking-[-0.02em]">{next.courseCode || "Class"}</p>
                 <p className="mt-1 line-clamp-1 text-[0.9rem] text-midnight/75">{next.title}</p>
@@ -158,7 +158,7 @@ export default function DashboardHero({ profile, firstName }) {
                 </ul>
               )}
             </div>
-            <button type="button" onClick={() => navigate("/dashboard/department")} className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-midnight px-4 py-2 text-[0.82rem] font-medium text-lemon transition hover:brightness-125">
+            <button type="button" onClick={() => navigate("/department")} className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-midnight px-4 py-2 text-[0.82rem] font-medium text-lemon transition hover:brightness-125">
               All lecture updates <ArrowRight size={14} />
             </button>
           </>

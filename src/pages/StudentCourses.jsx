@@ -272,7 +272,7 @@ export default function StudentCourses() {
               <FileScan size={15} /> Import from course form
             </button>
             {limit != null && (
-              <Link to="/dashboard/upgrade" className="acx-btn"><Crown size={15} /> Unlimited courses</Link>
+              <Link to="/upgrade" className="acx-btn"><Crown size={15} /> Unlimited courses</Link>
             )}
           </>
         }
@@ -350,7 +350,7 @@ export default function StudentCourses() {
             <Layers size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">Add your programme to see its full course list</p>
-              <p className="mt-0.5 text-[0.8rem] opacity-80">We match your institution and programme to the national curriculum (NUC, NBTE or NCCE). <Link to="/dashboard/profile" className="font-semibold underline">Update your academic details</Link></p>
+              <p className="mt-0.5 text-[0.8rem] opacity-80">We match your institution and programme to the national curriculum (NUC, NBTE or NCCE). <Link to="/profile" className="font-semibold underline">Update your academic details</Link></p>
             </div>
           </div>
         )}

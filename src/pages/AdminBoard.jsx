@@ -182,7 +182,7 @@ function SlideEditor({ slide, background, onClose, onSaved }) {
             </div>
             <div className="grid grid-cols-2 gap-2">
               {f.kind === "message" && <input className="acx-input" value={f.ctaLabel} onChange={set("ctaLabel")} maxLength={40} placeholder="Button text (optional)" />}
-              <input className={`acx-input ${f.kind === "image" ? "col-span-2" : ""}`} value={f.ctaUrl} onChange={set("ctaUrl")} placeholder={f.kind === "image" ? "Link when tapped (optional), e.g. /news" : "Button link, e.g. /dashboard/practice"} />
+              <input className={`acx-input ${f.kind === "image" ? "col-span-2" : ""}`} value={f.ctaUrl} onChange={set("ctaUrl")} placeholder={f.kind === "image" ? "Link when tapped (optional), e.g. /news" : "Button link, e.g. /practice"} />
             </div>
             <div className="grid grid-cols-3 gap-2">
               <label className="text-xs text-text-secondary">Show to<select className="acx-input mt-1" value={f.audience} onChange={set("audience")}>{Object.entries(AUDIENCE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

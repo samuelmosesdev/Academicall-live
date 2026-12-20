@@ -6,7 +6,7 @@ import { appConfirm, notify } from "../lib/dialogs";
 import AspirantChoicesForm from "../components/house/AspirantChoicesForm";
 import { PageHeader } from "../components/ui";
 
-/** /dashboard/choices — change institutions of choice; "I got admission" turns the account into a student account. */
+/** /choices — change institutions of choice; "I got admission" turns the account into a student account. */
 export default function AspirantChoices() {
   const { profile, refreshProfile } = useAuth();
   const navigate = useNavigate();
@@ -32,7 +32,7 @@ export default function AspirantChoices() {
             await aspirantApi.save(body);
             await refreshProfile();
             notify.success("Choices saved");
-            navigate("/dashboard/house");
+            navigate("/house");
           }}
         />
       </section>

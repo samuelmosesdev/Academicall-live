@@ -107,7 +107,7 @@ export default function StudentMaterials() {
         </div>
         {saves.length > 0 && (
           <Link
-            to="/dashboard/materials/library"
+            to="/materials/library"
             className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
           >
             <BookOpenText size={16} /> Read all materials
@@ -178,7 +178,7 @@ export default function StudentMaterials() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Link
-                      to={`/dashboard/reading-hub/doc/${document.id}`}
+                      to={`/reading-hub/doc/${document.id}`}
                       className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1.5 text-xs font-semibold text-teal"
                     >
                       Open <ExternalLink size={13} />
@@ -203,7 +203,7 @@ export default function StudentMaterials() {
       {authMode === "api" && profile?.role === "user" && !isPro(profile) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-light bg-card-light p-4">
           <p className="text-sm text-ink-muted">Personal material uploads are available with Premium.</p>
-          <Link to="/dashboard/upgrade" className="btn-primary px-4 py-2 text-sm">
+          <Link to="/upgrade" className="btn-primary px-4 py-2 text-sm">
             Upgrade to Premium
           </Link>
         </div>
@@ -235,7 +235,7 @@ export default function StudentMaterials() {
             Open <strong>Programme</strong>, find a material from your Course Rep and tap{" "}
             <strong>Save to Materials</strong>. It lands in a folder named after its course.
           </p>
-          <Link to="/dashboard/department" className="btn-primary mt-6 inline-flex px-5 py-2.5 text-sm">
+          <Link to="/department" className="btn-primary mt-6 inline-flex px-5 py-2.5 text-sm">
             Go to Programme
           </Link>
         </div>
@@ -249,7 +249,7 @@ export default function StudentMaterials() {
         {visible.map((folder) => (
           <Link
             key={folder.courseCode}
-            to={`/dashboard/materials/folder/${folderSlug(folder.courseCode)}`}
+            to={`/materials/folder/${folderSlug(folder.courseCode)}`}
             className={`folder-box folder-tone-${folder.tone} flex min-h-[150px] flex-col justify-between p-4 sm:min-h-[170px] sm:p-5`}
             aria-label={`Open ${folder.courseCode} folder`}
           >

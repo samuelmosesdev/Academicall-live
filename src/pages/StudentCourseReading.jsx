@@ -52,7 +52,7 @@ export default function StudentCourseReading() {
       <div className="space-y-4">
         <button
           type="button"
-          onClick={() => navigate("/dashboard/reading-hub")}
+          onClick={() => navigate("/reading-hub")}
           className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
         >
           <ArrowLeft size={16} /> Back to Reading Hub
@@ -63,7 +63,7 @@ export default function StudentCourseReading() {
             No materials found for course code <strong className="text-ink">{courseCode || "—"}</strong>.
           </p>
           <Link
-            to="/dashboard/reading-hub"
+            to="/reading-hub"
             className="mt-4 inline-block text-sm font-medium text-teal hover:underline"
           >
             Browse all courses
@@ -78,7 +78,7 @@ export default function StudentCourseReading() {
       <div>
         <button
           type="button"
-          onClick={() => navigate("/dashboard/reading-hub")}
+          onClick={() => navigate("/reading-hub")}
           className="mb-3 flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
         >
           <ArrowLeft size={16} /> Back to Reading Hub
@@ -123,7 +123,7 @@ export default function StudentCourseReading() {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Link
-                  to={`/dashboard/reading-hub/doc/${d.id}`}
+                  to={`/reading-hub/doc/${d.id}`}
                   className="flex items-center gap-1.5 rounded-full bg-teal px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-dark"
                 >
                   Read in app
@@ -150,7 +150,7 @@ export default function StudentCourseReading() {
               </p>
             </div>
             <Link
-              to="/dashboard/upgrade"
+              to="/upgrade"
               className="inline-flex items-center gap-1.5 rounded-full bg-teal px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
             >
               <Crown size={14} /> Go Pro

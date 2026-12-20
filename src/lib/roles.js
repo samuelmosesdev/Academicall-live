@@ -118,7 +118,7 @@ export function homePathFor(profile) {
   const r = roleOf(profile);
   if (r === ROLES.ADMIN) return "/admin";
   if (r === ROLES.ALPHA || r === ROLES.AGENT) return "/agent";
-  return "/dashboard";
+  return "/home";
 }
 
 /**

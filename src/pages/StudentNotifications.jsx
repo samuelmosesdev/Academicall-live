@@ -42,7 +42,7 @@ export default function StudentNotifications() {
     // House posts, mentions and news carry their own destination.
     const link = item.data?.link || item.link;
     if (link && link.startsWith("/")) navigate(link);
-    else navigate(profile?.role === "aspirant" ? "/dashboard/house" : "/dashboard/department");
+    else navigate(profile?.role === "aspirant" ? "/house" : "/department");
   }
 
   async function handleArchive(item, toArchive = true) {

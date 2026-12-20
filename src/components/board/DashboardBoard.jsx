@@ -84,8 +84,8 @@ export default function DashboardBoard({ profile, firstName, institution, meta, 
         <h1 className="mt-4 font-display text-[2.3rem] font-[350] leading-[1.02] tracking-[-0.035em] sm:text-[3rem]">Welcome back, <span className="serif-i text-lemon">{firstName}.</span></h1>
         <p className="mt-3 max-w-md text-[0.96rem] leading-relaxed text-white/65">{nextLine}</p>
         <div className="mt-7 flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => navigate("/dashboard/reading-hub")} className="inline-flex items-center gap-2 rounded-full bg-lemon px-5 py-3 text-sm font-semibold text-midnight transition hover:brightness-105"><Library size={15} /> Continue reading</button>
-          <button type="button" onClick={() => navigate("/dashboard/practice")} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"><ClipboardCheck size={15} /> Practice CBT</button>
+          <button type="button" onClick={() => navigate("/reading-hub")} className="inline-flex items-center gap-2 rounded-full bg-lemon px-5 py-3 text-sm font-semibold text-midnight transition hover:brightness-105"><Library size={15} /> Continue reading</button>
+          <button type="button" onClick={() => navigate("/practice")} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"><ClipboardCheck size={15} /> Practice CBT</button>
         </div>
       </div>
     </div>

@@ -54,7 +54,7 @@ export default function SubscribeGateModal({ open, onClose, feature = "this feat
             type="button"
             onClick={() => {
               onClose?.();
-              navigate("/dashboard/upgrade");
+              navigate("/upgrade");
             }}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal px-4 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-teal-dark"
           >

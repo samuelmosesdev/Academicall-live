@@ -6,7 +6,7 @@ import { matchesRequiredRole } from "../lib/roles";
 function homeForRole(role) {
   if (role === "admin") return "/admin";
   if (role === "agent" || role === "alphaAgent") return "/agent";
-  return "/dashboard";
+  return "/home";
 }
 
 export default function ProtectedRoute({ children, requiredRole }) {

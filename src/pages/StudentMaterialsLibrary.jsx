@@ -123,7 +123,7 @@ export default function StudentMaterialsLibrary() {
       <div className="rounded-3xl border border-dashed border-border-strong bg-card-light px-6 py-16 text-center">
         <p className="font-display text-xl text-ink">Nothing to read yet</p>
         <p className="mt-2 text-sm text-ink-muted">Save materials from your Department feed and they all appear here.</p>
-        <Link to="/dashboard/materials" className="btn-primary mt-6 inline-flex px-5 py-2.5 text-sm">
+        <Link to="/materials" className="btn-primary mt-6 inline-flex px-5 py-2.5 text-sm">
           Back to Materials
         </Link>
       </div>
@@ -210,7 +210,7 @@ export default function StudentMaterialsLibrary() {
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate("/dashboard/materials")}
+            onClick={() => navigate("/materials")}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-bg-panel-alt hover:text-ink"
             aria-label="Back to Materials"
           >
@@ -261,7 +261,7 @@ export default function StudentMaterialsLibrary() {
           )}
           {current?.materialId && (
             <Link
-              to={`/dashboard/reading-hub/doc/${current.materialId}`}
+              to={`/reading-hub/doc/${current.materialId}`}
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-teal px-3 text-xs font-semibold text-white"
             >
               <ListChecks size={14} /> <span className="hidden sm:inline">Practice with AI</span>

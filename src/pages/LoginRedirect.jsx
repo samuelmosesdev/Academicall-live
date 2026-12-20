@@ -40,7 +40,7 @@ export default function LoginRedirect() {
   const invitePath = isStudent ? pendingGroupInvitePath() : null;
   if (invitePath) return <Navigate to={invitePath} replace />;
 
-  const destination = homePathFor(profile || user) || "/dashboard";
+  const destination = homePathFor(profile || user) || "/home";
 
   return <Navigate to={destination} replace />;
 }

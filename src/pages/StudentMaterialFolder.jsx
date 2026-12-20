@@ -70,7 +70,7 @@ export default function StudentMaterialFolder() {
   return (
     <div className="space-y-6">
       <nav className="flex items-center gap-1.5 text-sm text-ink-muted">
-        <Link to="/dashboard/materials" className="inline-flex items-center gap-1 hover:text-ink">
+        <Link to="/materials" className="inline-flex items-center gap-1 hover:text-ink">
           <ArrowLeft size={15} /> Materials
         </Link>
         <ChevronRight size={14} />
@@ -93,7 +93,7 @@ export default function StudentMaterialFolder() {
         </div>
         {folder?.items.length > 0 && (
           <Link
-            to={`/dashboard/materials/library?folder=${encodeURIComponent(courseCode)}&m=${materialKey(folder.items[0])}`}
+            to={`/materials/library?folder=${encodeURIComponent(courseCode)}&m=${materialKey(folder.items[0])}`}
             className="inline-flex items-center gap-2 rounded-full bg-midnight px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
           >
             <BookOpenText size={16} /> Read this folder
@@ -116,7 +116,7 @@ export default function StudentMaterialFolder() {
       {!loading && !error && !folder && (
         <div className="rounded-2xl border border-border-light bg-card-light p-8 text-center text-sm text-ink-muted">
           This folder is empty or no longer exists.{" "}
-          <Link to="/dashboard/materials" className="font-semibold text-teal">
+          <Link to="/materials" className="font-semibold text-teal">
             Back to all folders
           </Link>
         </div>
@@ -127,7 +127,7 @@ export default function StudentMaterialFolder() {
           const extension = fileExtension(item);
           const offlineId = item.materialId || item.id;
           const savedAt = toDate(item.savedAt);
-          const readUrl = `/dashboard/materials/library?folder=${encodeURIComponent(courseCode)}&m=${materialKey(item)}`;
+          const readUrl = `/materials/library?folder=${encodeURIComponent(courseCode)}&m=${materialKey(item)}`;
           return (
             <article key={item.id} className="file-sheet flex min-h-[150px] flex-col justify-between p-4">
               <div>

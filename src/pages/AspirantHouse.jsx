@@ -12,7 +12,7 @@ import { SkeletonCards } from "../components/ui/Skeleton";
 /**
  * Aspirant House — one per institution of choice. Members read threads and reply;
  * House Leaders post (from here or their House desk).
- * Routes: /dashboard/house, /dashboard/house/:houseId, /dashboard/house/:houseId/t/:threadId
+ * Routes: /house, /house/:houseId, /house/:houseId/t/:threadId
  */
 export default function AspirantHouse() {
   const { houseId, threadId } = useParams();
@@ -37,7 +37,7 @@ export default function AspirantHouse() {
   if (!mine && !err) return <div className="flex items-center gap-2 py-16 text-sm text-text-muted"><Loader2 size={16} className="animate-spin" /> Opening your houses…</div>;
 
   const houses = [...(mine?.member || []), ...(mine?.leading || []).filter((l) => !(mine?.member || []).some((m) => m.id === l.id)).map((l) => ({ ...l, leading: true }))];
-  if (!houseId && houses.length) return <Navigate to={`/dashboard/house/${houses[0].id}`} replace />;
+  if (!houseId && houses.length) return <Navigate to={`/house/${houses[0].id}`} replace />;
 
   if (!houses.length && !houseId) {
     return (
@@ -46,19 +46,19 @@ export default function AspirantHouse() {
         title={profile?.role === "aspirant" ? "Pick an institution to join its house" : "You're not in an Aspirant House"}
         description={profile?.role === "aspirant" ? "Aspirant Houses are where everyone aiming for the same institution gets updates from House Leaders." : "Aspirant Houses are for people seeking admission. House Leaders find their houses in the House desk."}
         action={profile?.role === "aspirant"
-          ? <Link to="/dashboard/choices" className="acx-btn">Choose institutions</Link>
+          ? <Link to="/choices" className="acx-btn">Choose institutions</Link>
           : isHouseLeader(profile) ? <Link to="/house-desk" className="acx-btn">Open House desk</Link> : null}
       />
     );
   }
 
-  const base = `/dashboard/house/${houseId}`;
+  const base = `/house/${houseId}`;
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       {houses.length > 1 && (
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {houses.map((h) => (
-            <button key={h.id} type="button" onClick={() => navigate(`/dashboard/house/${h.id}`)} className={`house-tab ${h.id === houseId ? "is-on" : ""}`}>
+            <button key={h.id} type="button" onClick={() => navigate(`/house/${h.id}`)} className={`house-tab ${h.id === houseId ? "is-on" : ""}`}>
               {h.leading ? <Shield size={14} /> : <Building2 size={14} />}
               <span className="max-w-[14rem] truncate">{institutionTitle(h.institution)}</span>
               <span className="text-[0.7rem] font-bold uppercase tracking-wider opacity-60">{h.leading ? "Leader" : h.choiceRank === 1 ? "1st" : "2nd"}</span>
@@ -80,7 +80,7 @@ export default function AspirantHouse() {
               actions={
                 <>
                   {house.viewer.isLeader && <Link to={`/house-desk/${house.house.id}/members`} className="inline-flex items-center gap-1.5 rounded-full bg-lemon px-4 py-2 text-sm font-semibold text-midnight"><Shield size={14} /> Manage members</Link>}
-                  {profile?.role === "aspirant" && <Link to="/dashboard/choices" className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white hover:bg-white/10"><Settings2 size={14} /> My choices</Link>}
+                  {profile?.role === "aspirant" && <Link to="/choices" className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white hover:bg-white/10"><Settings2 size={14} /> My choices</Link>}
                 </>
               }
             />

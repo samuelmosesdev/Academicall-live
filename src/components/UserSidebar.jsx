@@ -33,44 +33,44 @@ import SidebarFooter from "./SidebarFooter";
 
 const NAV_ITEMS = [
   { section: "Study" },
-  { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
-  { label: "Courses", icon: BookOpen, to: "/dashboard/courses" },
-  { label: "Programme", icon: Building2, to: "/dashboard/department", badgeKey: "dept" },
-  { label: "Groups", icon: MessagesSquare, to: "/dashboard/groups", badgeKey: "groups" },
-  { label: "Materials", icon: FolderOpen, to: "/dashboard/materials" },
-  { label: "Vault", icon: ShieldCheck, to: "/dashboard/vault" },
+  { label: "Dashboard", icon: LayoutDashboard, to: "/home" },
+  { label: "Courses", icon: BookOpen, to: "/courses" },
+  { label: "Programme", icon: Building2, to: "/department", badgeKey: "dept" },
+  { label: "Groups", icon: MessagesSquare, to: "/groups", badgeKey: "groups" },
+  { label: "Materials", icon: FolderOpen, to: "/materials" },
+  { label: "Vault", icon: ShieldCheck, to: "/vault" },
   { label: "News", icon: Newspaper, to: "/news" },
   { label: "News desk", icon: PenSquare, to: "/news/desk", newsAgentOnly: true },
   { label: "Secretariat", icon: Feather, to: "/secretariat", secretaryOnly: true },
   { label: "House desk", icon: Shield, to: "/house-desk", houseLeaderOnly: true },
-  { label: "Practice/CBT", icon: ClipboardCheck, to: "/dashboard/practice" },
-  { label: "Reading Hub", icon: Library, to: "/dashboard/reading-hub" },
-  { label: "Reference", icon: BookMarked, to: "/dashboard/reference" },
-  { label: "Timetable", icon: Calendar, to: "/dashboard/timetable", proOnly: true },
+  { label: "Practice/CBT", icon: ClipboardCheck, to: "/practice" },
+  { label: "Reading Hub", icon: Library, to: "/reading-hub" },
+  { label: "Reference", icon: BookMarked, to: "/reference" },
+  { label: "Timetable", icon: Calendar, to: "/timetable", proOnly: true },
   { section: "Course rep", courseRepOnly: true },
-  { label: "Course Rep", icon: CalendarPlus, to: "/dashboard/course-rep", courseRepOnly: true },
+  { label: "Course Rep", icon: CalendarPlus, to: "/course-rep", courseRepOnly: true },
   { section: "Account" },
-  { label: "Notifications", icon: Bell, to: "/dashboard/notifications", badgeKey: "notif" },
-  { label: "Archived", icon: BookOpen, to: "/dashboard/notifications/archived" },
-  { label: "Profile", icon: UserCircle, to: "/dashboard/profile" },
-  { label: "Settings", icon: Settings, to: "/dashboard/settings" },
+  { label: "Notifications", icon: Bell, to: "/notifications", badgeKey: "notif" },
+  { label: "Archived", icon: BookOpen, to: "/notifications/archived" },
+  { label: "Profile", icon: UserCircle, to: "/profile" },
+  { label: "Settings", icon: Settings, to: "/settings" },
 ];
 
 /** Aspirants: no department, courses or materials yet. Their home is the Aspirant House. */
 const ASPIRANT_NAV = [
   { section: "Admission" },
-  { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
-  { label: "Aspirant House", icon: Compass, to: "/dashboard/house", badgeKey: "house" },
-  { label: "My choices", icon: Target, to: "/dashboard/choices" },
-  { label: "UTME CBT", icon: MonitorCheck, to: "/dashboard/utme" },
+  { label: "Dashboard", icon: LayoutDashboard, to: "/home" },
+  { label: "Aspirant House", icon: Compass, to: "/house", badgeKey: "house" },
+  { label: "My choices", icon: Target, to: "/choices" },
+  { label: "UTME CBT", icon: MonitorCheck, to: "/utme" },
   { label: "News", icon: Newspaper, to: "/news" },
-  { label: "Practice/CBT", icon: ClipboardCheck, to: "/dashboard/practice" },
-  { label: "Vault", icon: ShieldCheck, to: "/dashboard/vault" },
+  { label: "Practice/CBT", icon: ClipboardCheck, to: "/practice" },
+  { label: "Vault", icon: ShieldCheck, to: "/vault" },
   { section: "Account" },
-  { label: "Notifications", icon: Bell, to: "/dashboard/notifications", badgeKey: "notif" },
-  { label: "Archived", icon: BookOpen, to: "/dashboard/notifications/archived" },
-  { label: "Profile", icon: UserCircle, to: "/dashboard/profile" },
-  { label: "Settings", icon: Settings, to: "/dashboard/settings" },
+  { label: "Notifications", icon: Bell, to: "/notifications", badgeKey: "notif" },
+  { label: "Archived", icon: BookOpen, to: "/notifications/archived" },
+  { label: "Profile", icon: UserCircle, to: "/profile" },
+  { label: "Settings", icon: Settings, to: "/settings" },
 ];
 
 export default function UserSidebar({ onNavigate }) {
@@ -90,7 +90,7 @@ export default function UserSidebar({ onNavigate }) {
 
   return (
     <aside className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
-      <button type="button" onClick={() => go("/dashboard")} className="px-3 pb-3 text-left" aria-label="Dashboard">
+      <button type="button" onClick={() => go("/home")} className="px-3 pb-3 text-left" aria-label="Dashboard">
         <img src="/brand/logo-horizontal-reversed.png" alt="Academicall" className="h-[22px] w-auto" />
       </button>
 
@@ -105,16 +105,16 @@ export default function UserSidebar({ onNavigate }) {
           if (item.section) return <p key={item.section} className="nav-section">{item.section}</p>;
           const { label, icon: Icon, to, proOnly, badgeKey } = item;
           const isActive =
-            to === "/dashboard"
-              ? location.pathname === "/dashboard"
-              : to === "/dashboard/notifications"
+            to === "/home"
+              ? location.pathname === "/home"
+              : to === "/notifications"
                 ? location.pathname === to
                 : location.pathname.startsWith(to);
           const locked = proOnly && !pro;
           const badgeCount = badgeKey === "groups" ? groupUnread : badgeKey === "house" ? 0 : unread;
           const showBadge =
             badgeCount > 0 &&
-            (badgeKey === "notif" || badgeKey === "groups" || (badgeKey === "dept" && location.pathname !== "/dashboard/department"));
+            (badgeKey === "notif" || badgeKey === "groups" || (badgeKey === "dept" && location.pathname !== "/department"));
           return (
             <button
               key={label}
@@ -141,7 +141,7 @@ export default function UserSidebar({ onNavigate }) {
       {!pro && !aspirant && (
         <button
           type="button"
-          onClick={() => go("/dashboard/upgrade")}
+          onClick={() => go("/upgrade")}
           className="mx-1 mt-6 rounded-2xl bg-lemon p-4 text-left text-midnight transition hover:brightness-105"
         >
           <div className="flex items-center justify-between">

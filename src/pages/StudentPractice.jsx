@@ -404,7 +404,7 @@ export default function StudentPractice() {
             </p>
           </div>
           <Link
-            to="/dashboard/upgrade"
+            to="/upgrade"
             className="inline-flex items-center gap-1.5 rounded-full bg-teal px-3 py-2 text-xs font-semibold text-white hover:bg-teal-dark"
           >
             <Crown size={13} /> Go Pro

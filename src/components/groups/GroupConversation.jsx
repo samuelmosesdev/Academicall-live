@@ -178,7 +178,7 @@ export default function GroupConversation({ groupId, me, onOpenInfo, infoOpen, o
     } catch (err) {
       if (err.status === 403 || err.status === 404) {
         notify.error(err.message || "You no longer have access to this group");
-        navigate("/dashboard/groups", { replace: true });
+        navigate("/groups", { replace: true });
       }
       return null;
     }
@@ -297,7 +297,7 @@ export default function GroupConversation({ groupId, me, onOpenInfo, infoOpen, o
       loadLatest();
     } else if (type === "group.removed") {
       notify.info(data.reason === "deleted" ? "This group was deleted" : "You were removed from this group");
-      navigate("/dashboard/groups", { replace: true });
+      navigate("/groups", { replace: true });
     } else {
       loadGroup();
     }
@@ -412,7 +412,7 @@ export default function GroupConversation({ groupId, me, onOpenInfo, infoOpen, o
     try {
       await groupsApi.saveMaterial(groupId, msg.id);
       setSaved((s) => ({ ...s, [msg.id]: true }));
-      notify.success("Saved to your Materials", { action: { label: "Open Materials", onClick: () => navigate("/dashboard/materials") } });
+      notify.success("Saved to your Materials", { action: { label: "Open Materials", onClick: () => navigate("/materials") } });
     } catch (err) {
       notify.error(err.message || "Couldn't save this file");
     } finally {
@@ -459,7 +459,7 @@ export default function GroupConversation({ groupId, me, onOpenInfo, infoOpen, o
       {/* Header */}
       <header className="flex shrink-0 items-center gap-3 border-b border-border-subtle bg-bg-panel px-3 py-2.5 sm:px-4">
         {compact && (
-          <button type="button" onClick={() => navigate("/dashboard/groups")} className="-ml-1 flex h-9 w-9 items-center justify-center rounded-full text-text-secondary hover:bg-bg-panel-alt" aria-label="Back to groups">
+          <button type="button" onClick={() => navigate("/groups")} className="-ml-1 flex h-9 w-9 items-center justify-center rounded-full text-text-secondary hover:bg-bg-panel-alt" aria-label="Back to groups">
             <ArrowLeft size={19} />
           </button>
         )}

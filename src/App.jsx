@@ -63,7 +63,6 @@ import StudentMaterialFolder from "./pages/StudentMaterialFolder";
 import StudentMaterialsLibrary from "./pages/StudentMaterialsLibrary";
 import StudentGroups from "./pages/StudentGroups";
 import StudyGroupJoin, { StudyInviteRedirect } from "./pages/StudyGroupJoin";
-import StudentDocumentsComingSoon from "./pages/StudentDocumentsComingSoon";
 import StudentVault from "./pages/StudentVault";
 import NewsHome from "./pages/NewsHome";
 import NewsArticle from "./pages/NewsArticle";
@@ -89,7 +88,14 @@ function DashboardHome() {
 /** Student-only pages send aspirants to their Aspirant House instead. */
 function StudentOnly({ children }) {
   const { profile } = useAuth();
-  return profile?.role === "aspirant" ? <Navigate to="/dashboard/house" replace /> : children;
+  return profile?.role === "aspirant" ? <Navigate to="/house" replace /> : children;
+}
+
+function LegacyDashboardRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const suffix = pathname.replace(/^\/dashboard(?=\/|$)/, "");
+  const destination = suffix && suffix !== "/" ? suffix : "/home";
+  return <Navigate to={{ pathname: destination, search, hash }} replace />;
 }
 
 export default function App() {
@@ -350,43 +356,45 @@ export default function App() {
               }
             />
 
+            <Route path="/dashboard" element={<LegacyDashboardRedirect />} />
+            <Route path="/dashboard/*" element={<LegacyDashboardRedirect />} />
+
             <Route
-              path="/dashboard"
               element={
                 <ProtectedRoute requiredRole={["user", "courseRep", "newsAgent", "aspirant"]}>
                   <UserLayout />
                 </ProtectedRoute>
               }
             >
-              <Route index element={<DashboardHome />} />
-              <Route path="house" element={<AspirantHouse />} />
-              <Route path="house/:houseId" element={<AspirantHouse />} />
-              <Route path="house/:houseId/t/:threadId" element={<AspirantHouse />} />
-              <Route path="choices" element={<ProtectedRoute requiredRole="aspirant"><AspirantChoices /></ProtectedRoute>} />
-              <Route path="profile" element={<StudentProfile />} />
-              <Route path="reading-hub" element={<StudentOnly><StudentDocuments /></StudentOnly>} />
-              <Route path="reading-hub/doc/:docId" element={<StudentOnly><DocumentReader /></StudentOnly>} />
-              <Route path="reading-hub/:courseCode" element={<StudentOnly><StudentCourseReading /></StudentOnly>} />
-              <Route path="practice" element={<StudentPractice />} />
-              <Route path="utme" element={<UtmeCbt />} />
-              <Route path="upgrade" element={<StudentUpgrade />} />
-              <Route path="timetable" element={<StudentOnly><StudentTimetable /></StudentOnly>} />
-              <Route path="notifications" element={<StudentNotifications />} />
-              <Route path="notifications/archived" element={<ArchivedNotifications />} />
-              <Route path="courses" element={<StudentOnly><StudentCourses /></StudentOnly>} />
-              <Route path="department" element={<StudentOnly><StudentDepartment /></StudentOnly>} />
-              <Route path="materials" element={<StudentOnly><StudentMaterials /></StudentOnly>} />
-              <Route path="materials/folder/:courseCode" element={<StudentOnly><StudentMaterialFolder /></StudentOnly>} />
-              <Route path="materials/library" element={<StudentOnly><StudentMaterialsLibrary /></StudentOnly>} />
-              <Route path="groups" element={<StudentOnly><StudentGroups /></StudentOnly>} />
-              <Route path="groups/join/:code" element={<StudentOnly><StudyGroupJoin /></StudentOnly>} />
-              <Route path="groups/:groupId" element={<StudentOnly><StudentGroups /></StudentOnly>} />
-              <Route path="documents" element={<StudentOnly><StudentDocumentsComingSoon /></StudentOnly>} />
-              <Route path="vault" element={<StudentVault />} />
-              <Route path="vault/:folderId" element={<StudentVault />} />
-              <Route path="settings" element={<StudentSettings />} />
+              <Route path="/home" element={<DashboardHome />} />
+              <Route path="/house" element={<AspirantHouse />} />
+              <Route path="/house/:houseId" element={<AspirantHouse />} />
+              <Route path="/house/:houseId/t/:threadId" element={<AspirantHouse />} />
+              <Route path="/choices" element={<ProtectedRoute requiredRole="aspirant"><AspirantChoices /></ProtectedRoute>} />
+              <Route path="/profile" element={<StudentProfile />} />
+              <Route path="/reading-hub" element={<StudentOnly><StudentDocuments /></StudentOnly>} />
+              <Route path="/reading-hub/doc/:docId" element={<StudentOnly><DocumentReader /></StudentOnly>} />
+              <Route path="/reading-hub/:courseCode" element={<StudentOnly><StudentCourseReading /></StudentOnly>} />
+              <Route path="/practice" element={<StudentPractice />} />
+              <Route path="/utme" element={<UtmeCbt />} />
+              <Route path="/upgrade" element={<StudentUpgrade />} />
+              <Route path="/timetable" element={<StudentOnly><StudentTimetable /></StudentOnly>} />
+              <Route path="/notifications" element={<StudentNotifications />} />
+              <Route path="/notifications/archived" element={<ArchivedNotifications />} />
+              <Route path="/courses" element={<StudentOnly><StudentCourses /></StudentOnly>} />
+              <Route path="/department" element={<StudentOnly><StudentDepartment /></StudentOnly>} />
+              <Route path="/materials" element={<StudentOnly><StudentMaterials /></StudentOnly>} />
+              <Route path="/materials/folder/:courseCode" element={<StudentOnly><StudentMaterialFolder /></StudentOnly>} />
+              <Route path="/materials/library" element={<StudentOnly><StudentMaterialsLibrary /></StudentOnly>} />
+              <Route path="/groups" element={<StudentOnly><StudentGroups /></StudentOnly>} />
+              <Route path="/groups/join/:code" element={<StudentOnly><StudyGroupJoin /></StudentOnly>} />
+              <Route path="/groups/:groupId" element={<StudentOnly><StudentGroups /></StudentOnly>} />
+              <Route path="/documents" element={<Navigate to="/materials" replace />} />
+              <Route path="/vault" element={<StudentVault />} />
+              <Route path="/vault/:folderId" element={<StudentVault />} />
+              <Route path="/settings" element={<StudentSettings />} />
               <Route
-                path="course-rep"
+                path="/course-rep"
                 element={
                   <ProtectedRoute requiredRole="courseRep">
                     <Suspense fallback={<div className="p-4">Loading…</div>}>
@@ -395,7 +403,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route path="reference" element={<StudentOnly><StudentReference /></StudentOnly>} />
+              <Route path="/reference" element={<StudentOnly><StudentReference /></StudentOnly>} />
             </Route>
 
             <Route path="*" element={<Navigate to="/login" replace />} />

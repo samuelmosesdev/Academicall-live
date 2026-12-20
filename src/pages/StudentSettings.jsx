@@ -165,7 +165,7 @@ export default function StudentSettings() {
               {profile?.department ? ` · ${profile.department}` : ""}
               {profile?.level ? ` · ${profile.level}` : ""}
             </p>
-            <Link to="/dashboard/profile" className="mt-2 inline-block text-xs font-medium text-teal hover:underline">
+            <Link to="/profile" className="mt-2 inline-block text-xs font-medium text-teal hover:underline">
               Request an academic detail change
             </Link>
           </div>
@@ -354,7 +354,7 @@ export default function StudentSettings() {
             className="h-4 w-4 rounded border-border-light"
           />
         </label>
-        <Link to="/dashboard/courses" className="inline-flex text-sm font-medium text-teal hover:underline">
+        <Link to="/courses" className="inline-flex text-sm font-medium text-teal hover:underline">
           Manage my courses →
         </Link>
       </section>
@@ -374,7 +374,7 @@ export default function StudentSettings() {
             </p>
           </div>
           <Link
-            to="/dashboard/upgrade"
+            to="/upgrade"
             className="rounded-full bg-teal px-3 py-2 text-xs font-semibold text-white hover:bg-teal-dark"
           >
             {pro ? "View plans" : "Upgrade to Pro"}
@@ -395,7 +395,7 @@ export default function StudentSettings() {
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link
-              to="/dashboard/timetable"
+              to="/timetable"
               className="inline-flex items-center gap-1 text-xs font-medium text-teal hover:underline"
             >
               Open timetable <ExternalLink size={12} />

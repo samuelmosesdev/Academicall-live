@@ -22,8 +22,8 @@ export function StudyInviteRedirect() {
     if (code && /^[A-Za-z0-9]{6,16}$/.test(code)) localStorage.setItem(PENDING_INVITE_KEY, code);
   }, [code]);
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace state={{ from: { pathname: `/dashboard/groups/join/${code}` } }} />;
-  return <Navigate to={`/dashboard/groups/join/${code}`} replace />;
+  if (!user) return <Navigate to="/login" replace state={{ from: { pathname: `/groups/join/${code}` } }} />;
+  return <Navigate to={`/groups/join/${code}`} replace />;
 }
 
 export default function StudyGroupJoin() {
@@ -39,7 +39,7 @@ export default function StudyGroupJoin() {
     try {
       const res = await groupsApi.preview(code);
       setGroup(res.group);
-      if (res.group.myStatus === "active") navigate(`/dashboard/groups/${res.group.id}`, { replace: true });
+      if (res.group.myStatus === "active") navigate(`/groups/${res.group.id}`, { replace: true });
     } catch (err) {
       setError(err.message || "This invite link doesn't work");
     } finally {
@@ -59,7 +59,7 @@ export default function StudyGroupJoin() {
       if (data.status === "active") {
         notify.success(`You're in! Welcome to ${group.name}`);
         refreshGroups();
-        navigate(`/dashboard/groups/${group.id}`, { replace: true });
+        navigate(`/groups/${group.id}`, { replace: true });
       } else load();
     }
   });
@@ -71,7 +71,7 @@ export default function StudyGroupJoin() {
       if (res.status === "active") {
         upsertGroup({ ...res.group, unreadCount: 0 }, user?.uid);
         notify.success(`You joined ${group.name}`);
-        navigate(`/dashboard/groups/${res.group.id}`, { replace: true });
+        navigate(`/groups/${res.group.id}`, { replace: true });
       } else {
         setGroup((g) => ({ ...g, myStatus: "pending" }));
         refreshGroups();
@@ -107,7 +107,7 @@ export default function StudyGroupJoin() {
             <AlertCircle size={28} className="mx-auto text-status-danger" />
             <p className="mt-3 font-display text-xl text-text-primary">Invite link not found</p>
             <p className="mt-1 text-sm text-text-muted">{error}</p>
-            <button type="button" onClick={() => navigate("/dashboard/groups")} className="btn-primary mt-5 px-5 py-2.5 text-sm">Go to my groups</button>
+            <button type="button" onClick={() => navigate("/groups")} className="btn-primary mt-5 px-5 py-2.5 text-sm">Go to my groups</button>
           </>
         ) : (
           <>

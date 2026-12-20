@@ -206,7 +206,7 @@ export default function GroupInfoPanel({ group, me, onClose, onUpdated }) {
       await groupsApi.leave(group.id);
       dropGroup(group.id, me?.uid);
       notify.success("You left the group");
-      navigate("/dashboard/groups", { replace: true });
+      navigate("/groups", { replace: true });
     } catch (err) {
       notify.error(err.message || "Couldn't leave the group");
     }
@@ -218,7 +218,7 @@ export default function GroupInfoPanel({ group, me, onClose, onUpdated }) {
       await groupsApi.remove(group.id);
       dropGroup(group.id, me?.uid);
       notify.success("Group deleted");
-      navigate("/dashboard/groups", { replace: true });
+      navigate("/groups", { replace: true });
     } catch (err) {
       notify.error(err.message || "Couldn't delete the group");
     }

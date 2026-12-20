@@ -119,7 +119,7 @@ export default function StudentGenerateQuizModal({
 
       const quizId = quizRes.id || quizRes.quiz?.id || "";
       onClose?.();
-      navigate(`/dashboard/practice?quiz=${encodeURIComponent(quizId)}`);
+      navigate(`/practice?quiz=${encodeURIComponent(quizId)}`);
     } catch (err) {
       setError(err.message || "Could not generate quiz.");
     } finally {

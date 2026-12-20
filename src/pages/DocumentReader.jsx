@@ -390,7 +390,7 @@ export default function DocumentReader() {
                     choose pages, difficulty, and up to 50 questions.
                   </p>
                   <Link
-                    to="/dashboard/upgrade"
+                    to="/upgrade"
                     className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-teal px-4 py-2.5 text-xs font-semibold text-white hover:bg-teal-dark"
                   >
                     <Crown size={13} /> Go Pro

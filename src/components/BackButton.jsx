@@ -8,12 +8,12 @@ export default function BackButton({ className = "" }) {
   const isHome =
     path === "/admin" || path === "/admin/" ||
     path === "/agent" || path === "/agent/" ||
-    path === "/dashboard" || path === "/dashboard/";
+    path === "/home" || path === "/home/";
   if (isHome) return null;
   return (
     <button
       type="button"
-      onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(path.startsWith("/admin") ? "/admin" : path.startsWith("/agent") ? "/agent" : "/dashboard"))}
+      onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(path.startsWith("/admin") ? "/admin" : path.startsWith("/agent") ? "/agent" : "/home"))}
       className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle text-text-secondary hover:bg-bg-panel-alt ${className}`}
       aria-label="Go back"
     >

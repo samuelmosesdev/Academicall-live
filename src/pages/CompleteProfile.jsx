@@ -50,7 +50,7 @@ export default function CompleteProfile() {
 
   // Already completed (e.g. user navigated back here manually) — nothing to do.
   if (profile?.profileComplete && !generatedId) {
-    navigate("/dashboard", { replace: true });
+    navigate("/home", { replace: true });
     return null;
   }
 
@@ -103,7 +103,7 @@ export default function CompleteProfile() {
             onSubmit={async (body) => {
               await aspirantApi.save({ ...body, photoUrl: photoDataUrl || undefined });
               await refreshProfile();
-              navigate("/dashboard", { replace: true });
+              navigate("/home", { replace: true });
             }}
           />
         </div>
@@ -130,7 +130,7 @@ export default function CompleteProfile() {
 
           <button
             type="button"
-            onClick={() => navigate(pendingGroupInvitePath() || "/dashboard", { replace: true })}
+            onClick={() => navigate(pendingGroupInvitePath() || "/home", { replace: true })}
             className="w-full rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-bg-app transition-colors hover:bg-accent-strong"
           >
             Continue to dashboard

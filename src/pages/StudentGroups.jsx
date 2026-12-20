@@ -107,7 +107,7 @@ export default function StudentGroups() {
       notify.info(`Your request to join ${group.name} is waiting for approval.`);
       return;
     }
-    navigate(`/dashboard/groups/${group.id}`);
+    navigate(`/groups/${group.id}`);
   }
 
   const showList = desktop || !groupId;
@@ -237,7 +237,7 @@ export default function StudentGroups() {
         onSaved={(g) => {
           if (g) {
             upsertGroup({ ...g, unreadCount: 0 });
-            navigate(`/dashboard/groups/${g.id}`);
+            navigate(`/groups/${g.id}`);
           }
           refreshGroups();
         }}

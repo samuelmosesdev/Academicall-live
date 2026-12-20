@@ -523,8 +523,8 @@ export default function StudentDepartment() {
         isRep={isRepHere}
         profile={profile}
         nextClass={feedFilter === "all" ? nextClass : null}
-        onBack={() => navigate("/dashboard")}
-        onRepPanel={() => navigate("/dashboard/course-rep")}
+        onBack={() => navigate("/home")}
+        onRepPanel={() => navigate("/course-rep")}
         onReact={(row, type) => togglePostReaction(COLLECTION[row.kind], row.id, type)}
         onDelete={(row) => deletePost(row.item)}
         canDelete={canDelete}
@@ -536,7 +536,7 @@ export default function StudentDepartment() {
           isRep: isRepHere,
           onPost: () => setShowAnnounce(true),
           onSchedule: () => setShowSchedule(true),
-          onUpload: () => navigate("/dashboard/course-rep#upload"),
+          onUpload: () => navigate("/course-rep#upload"),
         }}
       />
 

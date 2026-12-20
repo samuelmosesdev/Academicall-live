@@ -254,7 +254,7 @@ export default function StudentDocuments() {
             className="overflow-hidden rounded-xl border border-border-light bg-card-light"
           >
             <Link
-              to={`/dashboard/reading-hub/${encodeURIComponent(group.courseCode)}`}
+              to={`/reading-hub/${encodeURIComponent(group.courseCode)}`}
               className="block border-b border-border-light bg-surface-light px-4 py-3 transition-colors hover:bg-teal/5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -309,7 +309,7 @@ export default function StudentDocuments() {
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                     <Link
-                      to={`/dashboard/reading-hub/doc/${d.id}`}
+                      to={`/reading-hub/doc/${d.id}`}
                       className="flex items-center gap-1.5 rounded-full bg-teal px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-dark"
                     >
                       Read in app

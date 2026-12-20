@@ -85,7 +85,7 @@ export default function UserTopbar({ profile, unreadCount, search, onSearchChang
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </button>
 
-        <button type="button" onClick={() => navigate("/dashboard/notifications")} className={iconBtn} aria-label="Notifications">
+        <button type="button" onClick={() => navigate("/notifications")} className={iconBtn} aria-label="Notifications">
           <Bell size={17} />
           {unreadCount > 0 && (
             <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg-app bg-lemon px-1 text-[0.7rem] font-semibold text-midnight">
