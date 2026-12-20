@@ -115,6 +115,7 @@ export const documentsApi = {
   get: (id) => api(`/documents/${id}`),
   create: (body) => api("/documents", { method: "POST", body }),
   update: (id, body) => api(`/documents/${id}`, { method: "PATCH", body }),
+  react: (id, type) => api(`/documents/${id}/reactions`, { method: "POST", body: { type } }),
   approve: (id, body = { status: "approved" }) =>
     api(`/documents/${id}/approve`, { method: "POST", body }),
   remove: (id) => api(`/documents/${id}`, { method: "DELETE" }),
