@@ -16,9 +16,10 @@ function Avatar({ sender, photo, role }) {
 }
 
 function Reactions({ reactions = [], uid, onReact }) {
-  const mine = reactions.find((reaction) => reaction.uid === uid);
+  const normalized = Array.isArray(reactions) ? reactions : [];
+  const mine = normalized.find((reaction) => reaction?.uid === uid);
   const summary = Object.entries(REACTION_TYPES)
-    .map(([type, emoji]) => [emoji, reactions.filter((reaction) => reaction.type === type).length])
+    .map(([type, emoji]) => [emoji, normalized.filter((reaction) => reaction?.type === type).length])
     .filter(([, count]) => count > 0);
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">

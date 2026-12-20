@@ -169,7 +169,7 @@ export default function StudentDepartment() {
 
     let alive = true;
     classEventsApi.list()
-      .then(({ events = [] }) => alive && setClasses(events.filter((event) => matchesAcademicScope(event.program || event.department, profile) && matchesStudentLevel(event.level, level))))
+      .then(({ events = [] }) => alive && setClasses((Array.isArray(events) ? events : []).filter((event) => matchesAcademicScope(event.program || event.department, profile) && matchesStudentLevel(event.level, level))))
       .catch(() => alive && setClasses([]))
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
@@ -187,7 +187,7 @@ export default function StudentDepartment() {
       return undefined;
     }
     documentsApi.list()
-      .then(({ documents = [] }) => alive && setMaterials(documents.filter((item) => matchesAcademicScope(item.program || item.department, profile) && item.source === "courseRep" && matchesStudentLevel(item.level, level))))
+      .then(({ documents = [] }) => alive && setMaterials((Array.isArray(documents) ? documents : []).filter((item) => matchesAcademicScope(item.program || item.department, profile) && item.source === "courseRep" && matchesStudentLevel(item.level, level))))
       .catch(() => alive && setMaterials([]));
     return () => { alive = false; };
   }, [department, program, level, authMode, profile]);
@@ -204,7 +204,7 @@ export default function StudentDepartment() {
       return undefined;
     }
     feedApi.list("course", `program=${encodeURIComponent(program)}`)
-      .then(({ posts = [] }) => alive && setPosts(posts.filter((item) => matchesStudentLevel(item.level, level))))
+      .then(({ posts = [] }) => alive && setPosts((Array.isArray(posts) ? posts : []).filter((item) => matchesStudentLevel(item.level, level))))
       .catch(() => alive && setPosts([]));
     return () => { alive = false; };
   }, [program, department, level, authMode]);
@@ -212,17 +212,17 @@ export default function StudentDepartment() {
   useRealtime(["programme.post", "programme.class", "programme.material", "reconnected", "poll"], (_data, eventType) => {
     if (eventType === "programme.class" || eventType === "reconnected" || eventType === "poll") {
       classEventsApi.list()
-        .then(({ events = [] }) => setClasses(events.filter((event) => matchesAcademicScope(event.program || event.department, profile) && matchesStudentLevel(event.level, level))))
+        .then(({ events = [] }) => setClasses((Array.isArray(events) ? events : []).filter((event) => matchesAcademicScope(event.program || event.department, profile) && matchesStudentLevel(event.level, level))))
         .catch((error) => console.warn("Could not refresh programme classes after live update:", error));
     }
     if (eventType === "programme.post" || eventType === "reconnected" || eventType === "poll") {
       feedApi.list("course", `program=${encodeURIComponent(program)}`)
-        .then(({ posts = [] }) => setPosts(posts.filter((post) => matchesStudentLevel(post.level, level))))
+        .then(({ posts = [] }) => setPosts((Array.isArray(posts) ? posts : []).filter((post) => matchesStudentLevel(post.level, level))))
         .catch((error) => console.warn("Could not refresh programme posts after live update:", error));
     }
     if (eventType === "programme.material" || eventType === "reconnected" || eventType === "poll") {
       documentsApi.list()
-        .then(({ documents = [] }) => setMaterials(documents.filter((item) => matchesAcademicScope(item.program || item.department, profile) && item.source === "courseRep" && matchesStudentLevel(item.level, level))))
+        .then(({ documents = [] }) => setMaterials((Array.isArray(documents) ? documents : []).filter((item) => matchesAcademicScope(item.program || item.department, profile) && item.source === "courseRep" && matchesStudentLevel(item.level, level))))
         .catch((error) => console.warn("Could not refresh programme materials after live update:", error));
     }
   });
@@ -554,7 +554,7 @@ export default function StudentDepartment() {
           if (created) {
             flash("Class scheduled. Your class can see it now.");
             classEventsApi.list()
-              .then(({ events = [] }) => setClasses(events.filter((event) => matchesAcademicScope(event.program || event.department, profile) && matchesStudentLevel(event.level, level))))
+              .then(({ events = [] }) => setClasses((Array.isArray(events) ? events : []).filter((event) => matchesAcademicScope(event.program || event.department, profile) && matchesStudentLevel(event.level, level))))
               .catch(() => {});
           }
         }}
@@ -574,7 +574,7 @@ export default function StudentDepartment() {
             flash("Announcement posted.");
             feedApi.list("course", `program=${encodeURIComponent(program)}`)
               .then(({ posts = [] }) => {
-                setPosts(posts.filter((item) => matchesStudentLevel(item.level, level)));
+                setPosts((Array.isArray(posts) ? posts : []).filter((item) => matchesStudentLevel(item.level, level)));
               })
               .catch((error) => {
                 console.error("Announcement posted, but the feed refresh failed:", error);
