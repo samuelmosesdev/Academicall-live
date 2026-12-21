@@ -389,7 +389,7 @@ export default function App() {
               <Route path="/groups" element={<StudentOnly><StudentGroups /></StudentOnly>} />
               <Route path="/groups/join/:code" element={<StudentOnly><StudyGroupJoin /></StudentOnly>} />
               <Route path="/groups/:groupId" element={<StudentOnly><StudentGroups /></StudentOnly>} />
-              <Route path="/documents" element={<Navigate to="/materials" replace />} />
+              <Route path="/documents" element={<Navigate to="/materials/library" replace />} />
               <Route path="/vault" element={<StudentVault />} />
               <Route path="/vault/:folderId" element={<StudentVault />} />
               <Route path="/settings" element={<StudentSettings />} />
