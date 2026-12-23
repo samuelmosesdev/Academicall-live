@@ -79,6 +79,7 @@ import AdminAspirants from "./pages/AdminAspirants";
 import AdminHouses from "./pages/AdminHouses";
 import AdminBoard from "./pages/AdminBoard";
 import NewsFollowing from "./pages/NewsFollowing";
+import { FeaturesProvider } from "./lib/features";
 
 /** Aspirants get their own dashboard; students keep theirs. */
 function DashboardHome() {
@@ -102,7 +103,8 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
+        <FeaturesProvider>
+          <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/privacy" element={<Privacy />} />
@@ -389,7 +391,7 @@ export default function App() {
               <Route path="/groups" element={<StudentOnly><StudentGroups /></StudentOnly>} />
               <Route path="/groups/join/:code" element={<StudentOnly><StudyGroupJoin /></StudentOnly>} />
               <Route path="/groups/:groupId" element={<StudentOnly><StudentGroups /></StudentOnly>} />
-              <Route path="/documents" element={<Navigate to="/materials/library" replace />} />
+              <Route path="/documents" element={<Navigate to="/materials" replace />} />
               <Route path="/vault" element={<StudentVault />} />
               <Route path="/vault/:folderId" element={<StudentVault />} />
               <Route path="/settings" element={<StudentSettings />} />
@@ -408,7 +410,8 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
-        </BrowserRouter>
+          </BrowserRouter>
+        </FeaturesProvider>
       </AuthProvider>
     </ThemeProvider>
   );
