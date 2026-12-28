@@ -1,3 +1,5 @@
+import { watchNotifications } from "../lib/notificationRefresh";
+import { notificationTime } from "../lib/notificationState";
 import { useMemo, useState } from "react";
 import {
   collection,
@@ -17,19 +19,26 @@ import { notificationsApi } from "../lib/api";
 import { useNotifications } from "../hooks/useNotifications";
 
 export default function AdminNotifications() {
-  const { authMode } = useAuth();
-  const { refresh: refreshBadge } = useNotifications();
+  const { authMode, user } = useAuth();
+  const { unreadCount: badgeCount, refresh: refreshBadge } = useNotifications();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all"); // all | unread
 
+  const [error, setError] = useState("");
+  async function run(action) { try { setError(""); await action(); } catch(e) { setError(e.message || "Action failed. Please retry."); } }
+
   useEffect(() => {
+    setItems([]); setLoading(true); setError("");
     if (authMode === "api") {
       let alive = true;
-      notificationsApi.listAdmin().then(({ notifications = [] }) => {
-        if (alive) setItems(notifications);
-      }).catch(() => {}).finally(() => alive && setLoading(false));
-      return () => { alive = false; };
+      const refresh = () => notificationsApi.listAdmin().then(({ notifications = [] }) => {
+        if (alive) { setItems(notifications); setError(""); }
+      }).catch(e => { if (alive) setError(e.message || "Could not load notifications."); }).finally(() => alive && setLoading(false));
+      refresh();
+      const off = watchNotifications(refresh);
+      return () => { alive = false; off(); };
+
     }
     // Prefer admin-relevant notifications
     const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
@@ -46,14 +55,14 @@ export default function AdminNotifications() {
       () => setLoading(false)
     );
     return unsub;
-  }, [authMode]);
+  }, [authMode, user?.uid, user?.id]);
 
   const visible = useMemo(() => {
     if (filter === "unread") return items.filter((n) => n.readByAdmin !== true);
     return items;
   }, [items, filter]);
 
-  const unreadCount = items.filter((n) => n.readByAdmin !== true).length;
+  const unreadCount = authMode === "api" ? badgeCount : items.filter((n) => n.readByAdmin !== true).length;
 
   async function markRead(id) {
     if (authMode === "api") {
@@ -103,7 +112,7 @@ export default function AdminNotifications() {
         </div>
         {unreadCount > 0 && (
           <button
-            onClick={markAllRead}
+            onClick={() => run(markAllRead)}
             className="flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-panel px-3 py-2 text-sm text-text-secondary hover:text-text-primary"
           >
             <CheckCheck size={15} />
@@ -112,6 +121,7 @@ export default function AdminNotifications() {
         )}
       </div>
 
+      {error && <p role="alert" className="text-sm text-text-primary">{error} <button onClick={() => window.dispatchEvent(new Event("student-notifications-updated"))}>Retry</button></p>}
       <div className="flex gap-2">
         {["all", "unread"].map((f) => (
           <button
@@ -146,7 +156,7 @@ export default function AdminNotifications() {
           return (
             <button
               key={n.id}
-              onClick={() => n.readByAdmin !== true && markRead(n.id)}
+              onClick={() => n.readByAdmin !== true && run(() => markRead(n.id))}
               className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-bg-panel-alt ${
                 n.readByAdmin !== true ? "bg-bg-elevated/40" : ""
               }`}
@@ -167,9 +177,7 @@ export default function AdminNotifications() {
                   <p className="mt-0.5 text-sm text-text-secondary line-clamp-2">{n.body}</p>
                 )}
                 <p className="mt-1 text-xs text-text-muted">
-                  {n.createdAt?.seconds
-                    ? new Date(n.createdAt.seconds * 1000).toLocaleString()
-                    : ""}
+                  {new Date(notificationTime(n.createdAt)).toLocaleString()}
                 </p>
               </div>
             </button>

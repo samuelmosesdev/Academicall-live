@@ -84,7 +84,7 @@ export function navigationActive(destination, pathname) {
 export function bottomNavigation(profile) {
   const aspirant = profile?.role === "aspirant";
   const targets = aspirant ? [["/home", "Home"], ["/house", "House"], ["/choices", "Choices"], ["/utme", "UTME"]]
-    : [["/programme", "Programme"], ["/materials", "Library"], ["/groups", "Groups"], ["/vault", "Vault"]];
+    : [["/home", "Home"], ["/programme", "Programme"], ["/materials", "Library"], ["/groups", "Groups"]];
   const available = userNavigation(profile);
   return targets.map(([to, label]) => ({ ...available.find((item) => item.to === to), to, label }));
 }

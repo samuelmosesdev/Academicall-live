@@ -1,4 +1,6 @@
-import { canonicalStudentPath } from "../lib/programmeRoute";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase/config";
+import { notificationDestination } from "../lib/notificationState";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, Megaphone, CheckCheck } from "lucide-react";
@@ -21,17 +23,25 @@ function timeAgo(ts) {
 
 export default function StudentNotifications() {
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile, authMode } = useAuth();
+  const [showArchived, setShowArchived] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(false);
   const {
+    error, refresh,
     feed,
     loading,
     unreadCount,
     markAnnouncementRead,
     markSystemRead,
     markAllRead,
-  } = useStudentNotifications();
+  } = useStudentNotifications(showArchived);
 
-  const [showArchived, setShowArchived] = useState(false);
+  async function run(action) {
+    setBusy(true); setActionError("");
+    try { await action(); } catch (err) { setActionError(err.message || "Action failed. Please retry."); }
+    finally { setBusy(false); }
+  }
 
   async function handleTap(item) {
     // Mark as read
@@ -41,26 +51,28 @@ export default function StudentNotifications() {
       await markSystemRead(item.id);
     }
     // House posts, mentions and news carry their own destination.
-    const link = item.data?.link || item.link;
-    if (link && link.startsWith("/")) navigate(canonicalStudentPath(link));
-    else navigate(profile?.role === "aspirant" ? "/house" : "/programme");
+    navigate(notificationDestination(item, profile?.role));
+  }
+
+  async function updateNotification(id, body) {
+    if (authMode === "api") return notificationsApi.update(id, body);
+    return updateDoc(doc(db, "notifications", id), {...body,
+      ...(body.archived !== undefined ? {archivedAt:body.archived ? serverTimestamp() : null} : {}),
+      ...(body.deleted !== undefined ? {deletedAt:body.deleted ? serverTimestamp() : null} : {}),
+    });
   }
 
   async function handleArchive(item, toArchive = true) {
-    try {
-      await notificationsApi.update(item.id, { archived: toArchive === true });
-    } catch {
-      /* ignore */
-    }
+    await updateNotification(item.id, { archived: toArchive === true });
+    await refresh();
+    window.dispatchEvent(new Event("student-notifications-updated"));
   }
 
   async function handleDelete(item) {
     if (!window.confirm("Move this notification to Trash?")) return;
-    try {
-      await notificationsApi.update(item.id, { deleted: true });
-    } catch (e) {
-      alert(e.message || "Could not delete");
-    }
+    await updateNotification(item.id, { deleted: true });
+    await refresh();
+    window.dispatchEvent(new Event("student-notifications-updated"));
   }
 
   return (
@@ -78,7 +90,7 @@ export default function StudentNotifications() {
         {unreadCount > 0 && (
           <button
             type="button"
-            onClick={() => markAllRead()}
+            disabled={busy} onClick={() => run(markAllRead)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border-light px-3 py-2 text-xs font-medium text-ink transition hover:border-teal hover:text-teal"
           >
             <CheckCheck size={14} />
@@ -87,13 +99,14 @@ export default function StudentNotifications() {
         )}
       </div>
 
+      {(error || actionError) && <div role="alert" className="rounded-xl border p-3 text-sm text-ink">{actionError || error} <button type="button" onClick={() => run(refresh)} className="underline">Retry</button></div>}
       {/* Loading */}
       {loading && (
         <SkeletonCards count={4} label="Loading notifications…" />
       )}
 
       {/* Empty state */}
-      {!loading && feed.length === 0 && (
+      {!loading && !error && feed.length === 0 && (
         <div className="rounded-xl border border-border-light bg-card-light px-4 py-12 text-center text-sm text-ink-muted">
           <Bell className="mx-auto mb-2 opacity-50" size={28} />
           No notifications yet. Check back after admin posts an announcement.
@@ -114,10 +127,8 @@ export default function StudentNotifications() {
         {feed
           .filter((it) => (showArchived ? true : !it.archived))
           .map((item) => (
-          <button
+          <article
             key={`${item._type}-${item.id}`}
-            type="button"
-            onClick={() => handleTap(item)}
             className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left shadow-sm transition hover:border-teal/40 ${
               !item._read
                 ? "border-teal/30 bg-teal-soft/20"
@@ -135,9 +146,9 @@ export default function StudentNotifications() {
                     NEW
                   </span>
                 )}
-                <h2 className="text-sm font-semibold text-ink">
+                <h2 className="text-sm font-semibold text-ink"><button type="button" disabled={busy} onClick={() => run(() => handleTap(item))} className="text-left hover:underline">
                   {item.title || item.message || "Notification"}
-                </h2>
+                </button></h2>
               </div>
 
               <p className="mt-1 line-clamp-2 text-sm text-ink-muted">
@@ -154,15 +165,16 @@ export default function StudentNotifications() {
                 <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-teal" />
               )}
               <div className="flex gap-2">
+                {item._type === "system" && <>
                 {!item.archived ? (
-                  <button type="button" onClick={(e) => { e.stopPropagation(); handleArchive(item, true); }} className="text-xs text-ink-muted">Archive</button>
+                  <button type="button" onClick={(e) => { e.stopPropagation(); run(() => handleArchive(item, true)); }} className="text-xs text-ink-muted">Archive</button>
                 ) : (
-                  <button type="button" onClick={(e) => { e.stopPropagation(); handleArchive(item, false); }} className="text-xs text-ink-muted">Unarchive</button>
+                  <button type="button" onClick={(e) => { e.stopPropagation(); run(() => handleArchive(item, false)); }} className="text-xs text-ink-muted">Unarchive</button>
                 )}
-                <button type="button" onClick={(e) => { e.stopPropagation(); handleDelete(item); }} className="text-xs text-status-danger">Delete</button>
+                <button type="button" onClick={(e) => { e.stopPropagation(); run(() => handleDelete(item)); }} className="text-xs text-status-danger">Delete</button></>}
               </div>
             </div>
-          </button>
+          </article>
         ))}
       </div>
     </div>
