@@ -9,7 +9,7 @@
     "lint": "oxlint src",
     "preview": "vite preview",
     "test:pages-functions": "node --test functions/_shared/og.test.mjs",
-    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name academicall"
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name academicall --branch main"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
