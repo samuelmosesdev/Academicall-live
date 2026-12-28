@@ -162,6 +162,10 @@ html.dark .news-masthead .text-ink-muted { color: #b9b1d3; }
 html.dark .news-prose { color: #e4def3; }
 html.dark .news-prose h2,
 html.dark .news-prose blockquote { color: #f5f2fc; border-color: rgba(255,255,255,.35); }
+html.dark .news-prose h3 { color: #f5f2fc; }
+html.dark .news-prose figcaption { color: #b9b1d3; }
+html.dark .news-prose hr { border-color: rgba(255,255,255,.3); }
+html.dark .news-prose .news-cta { background: #f8f32b; color: #0f0326; }
 html.dark .news-prose a { color: #b9bbff; }
 html.dark .news-prose > p:first-child::first-letter { color: #f8f32b; }
 html.dark .news-gate::before { background: linear-gradient(to bottom, rgba(12, 6, 32, 0), #0c0620 85%); }

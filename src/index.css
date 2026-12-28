@@ -775,6 +775,26 @@ html.dark .folder-tone-rose { --folder-bg: #ffc6d5; }
 .news-prose { font-size: 1.075rem; line-height: 1.8; color: #2a2242; }
 .news-prose p { margin: 0 0 1.25em; }
 .news-prose h2 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.25; color: #0f0326; margin: 1.6em 0 0.6em; font-weight: 500; }
+.news-prose h3 { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.3; color: #0f0326; margin: 1.4em 0 0.5em; font-weight: 500; }
+.news-prose ul, .news-prose ol { margin: 0 0 1.25em; padding-left: 1.5em; }
+.news-prose ul { list-style: disc; }
+.news-prose ol { list-style: decimal; }
+.news-prose li { padding-left: 0.25em; }
+.news-prose figure { margin: 1.8em 0; }
+.news-prose figure img { display: block; width: 100%; max-height: 42rem; border-radius: 1rem; object-fit: contain; }
+.news-prose figcaption { margin-top: 0.65em; color: #746d83; font-size: 0.85rem; text-align: center; }
+.news-prose hr { margin: 2em auto; width: 4rem; border: 0; border-top: 2px solid #d7d2e0; }
+.news-prose .news-cta-row { margin: 1.5em 0; text-align: center; }
+.news-prose .news-cta { display: inline-flex; border-radius: 999px; padding: 0.75em 1.5em; background: #0f0326; color: #fff; font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+.news-editor .ProseMirror { min-height: 22rem; color: var(--color-text-primary); font-size: 1.05rem; line-height: 1.8; outline: none; }
+.news-editor .ProseMirror > * { margin: 0 0 1.15em; }
+.news-editor .ProseMirror h2, .news-editor .ProseMirror h3 { margin-top: 1.5em; color: var(--color-text-primary); }
+.news-editor .ProseMirror p.is-editor-empty:first-child::before { float: left; height: 0; color: var(--color-text-secondary); content: attr(data-placeholder); pointer-events: none; }
+.news-editor .ProseMirror ul, .news-editor .ProseMirror ol { padding-left: 1.5em; }
+.news-editor .ProseMirror ul { list-style: disc; }
+.news-editor .ProseMirror ol { list-style: decimal; }
+.news-editor .ProseMirror figure { margin: 1.5em 0; }
+.news-editor .ProseMirror figcaption { color: var(--color-text-secondary); font-size: 0.85rem; text-align: center; }
 .news-prose blockquote {
   margin: 1.8em 0; padding: 0.9em 0; border-top: 1px solid #0f0326; border-bottom: 1px solid #0f0326; text-align: center;
   font-family: var(--font-serif); font-style: italic; font-size: 1.3rem; line-height: 1.5; color: #0f0326;

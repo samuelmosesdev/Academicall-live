@@ -34,6 +34,7 @@ Delivered 16 Oct 2026. Base: the Academicall.zip uploaded 15 Oct 2026 (not the A
 - The lemon box is narrower and is now **Lecture update**: next lecture with countdown, then the latest changes (added / updated classes in the last 4 days, with venue and notes).
 
 ## 6. Newsroom
+- Story editor supports inline photos with captions, headings, lists, quotes, links, call-to-action buttons and dividers. Story bodies remain Markdown in the existing `news_posts.body` field.
 - **Chief News Agent** = duty tag `newsChief` (admins only can assign; it includes the News duty). News desk gets tabs: My stories · Review queue · All stories · News Agents.
   - Approve / send back stories from restricted agents; take down (hidden), restore, unpublish, edit or delete any story (author notified with the reason).
   - Set each agent: Active · Require approval (restricted) · Suspended; remove from team. Suspended agents can't write; restricted agents' "Publish" becomes "Send for approval".
