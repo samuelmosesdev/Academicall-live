@@ -1,12 +1,11 @@
+import { watchNotifications } from "../lib/notificationRefresh";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
   coursesApi,
   enrollmentsApi,
   notificationsApi,
-  STUDENT_NOTIFICATIONS_UPDATED_EVENT,
 } from "../lib/api";
-import { subscribe as subscribeRealtime } from "../lib/realtime";
 
 const EMPTY = {
   profile: null,
@@ -35,9 +34,9 @@ export function UserDashboardDataProvider({ children }) {
       setUnreadCount(0);
       return;
     }
-    const { notifications = [] } = await notificationsApi.list();
+    const data = await notificationsApi.list();
     if (requestId === unreadRequestId.current) {
-      setUnreadCount(notifications.filter((item) => item.readByUser !== true).length);
+      setUnreadCount(data.totalUnreadCount ?? data.unreadCount ?? 0);
     }
   }, [user, authMode]);
 
@@ -75,18 +74,7 @@ export function UserDashboardDataProvider({ children }) {
       });
     };
     refresh();
-    window.addEventListener(STUDENT_NOTIFICATIONS_UPDATED_EVENT, refresh);
-    window.addEventListener("focus", refresh);
-    // House posts, mentions and followed news arrive over the live stream.
-    const off = subscribeRealtime("notification", () => {
-      refresh();
-      window.dispatchEvent(new Event(STUDENT_NOTIFICATIONS_UPDATED_EVENT));
-    });
-    return () => {
-      window.removeEventListener(STUDENT_NOTIFICATIONS_UPDATED_EVENT, refresh);
-      window.removeEventListener("focus", refresh);
-      off?.();
-    };
+    return watchNotifications(refresh);
   }, [authMode, user, refreshUnreadCount]);
 
   useEffect(() => {

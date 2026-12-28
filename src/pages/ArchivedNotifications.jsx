@@ -1,3 +1,4 @@
+import { watchNotifications } from "../lib/notificationRefresh";
 import { useEffect, useState } from "react";
 import { collection, query, where, orderBy, onSnapshot, writeBatch, doc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase/config";
@@ -9,11 +10,16 @@ export default function ArchivedNotifications() {
   const [items, setItems] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
+  const [error, setError] = useState("");
+  async function run(action) { try { setError(""); await action(); } catch(e) { setError(e.message || "Action failed. Please retry."); window.dispatchEvent(new Event("student-notifications-updated")); } }
+
   useEffect(() => {
+    setItems([]); setSelectedIds(new Set()); setError("");
     if (authMode === "api") {
       let alive = true;
-      notificationsApi.list(true).then(({ notifications = [] }) => alive && setItems(notifications)).catch(() => {});
-      return () => { alive = false; };
+      const refresh = () => notificationsApi.list(true).then(({ notifications = [] }) => { if (alive) { setItems(notifications); setError(""); } }).catch(e => alive && setError(e.message || "Could not load archive."));
+      refresh(); const off = watchNotifications(refresh);
+      return () => { alive = false; off(); };
     }
     if (!user) return;
     const q = query(
@@ -39,6 +45,7 @@ export default function ArchivedNotifications() {
       await Promise.all([...selectedIds].map((id) => notificationsApi.update(id, { archived: false })));
       setItems((current) => current.filter((item) => !selectedIds.has(item.id)));
       setSelectedIds(new Set());
+      window.dispatchEvent(new Event("student-notifications-updated"));
       return;
     }
     const batch = writeBatch(db);
@@ -56,6 +63,7 @@ export default function ArchivedNotifications() {
       await Promise.all([...selectedIds].map((id) => notificationsApi.update(id, { archived: false, deleted: true })));
       setItems((current) => current.filter((item) => !selectedIds.has(item.id)));
       setSelectedIds(new Set());
+      window.dispatchEvent(new Event("student-notifications-updated"));
       return;
     }
     const batch = writeBatch(db);
@@ -74,11 +82,13 @@ export default function ArchivedNotifications() {
           <p className="text-sm text-ink-muted">Your archived announcements and updates.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={bulkUnarchive} className="rounded-lg border px-3 py-2 text-sm">Unarchive</button>
-          <button onClick={bulkTrash} className="rounded-lg border px-3 py-2 text-sm text-status-danger">Move to Trash</button>
+          <button onClick={() => run(bulkUnarchive)} className="rounded-lg border px-3 py-2 text-sm">Unarchive</button>
+          <button onClick={() => run(bulkTrash)} className="rounded-lg border px-3 py-2 text-sm text-status-danger">Move to Trash</button>
         </div>
       </div>
 
+      {error && <p role="alert">{error} <button onClick={() => window.dispatchEvent(new Event("student-notifications-updated"))}>Retry</button></p>}
+      {!error && items.length === 0 && <p className="text-sm text-ink-muted">No archived notifications.</p>}
       <div className="space-y-3">
         {items.map((it) => (
           <div key={it.id} className="flex items-start gap-3 rounded-2xl border p-4">

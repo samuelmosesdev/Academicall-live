@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { notificationTime } from "../lib/notificationState";
+import { watchNotifications } from "../lib/notificationRefresh";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import {
   collection,
   doc,
@@ -26,26 +28,45 @@ import { matchesAcademicScope } from "../lib/academicScope";
  * (filtered by audience). Read state for announcements is tracked in
  * announcementReads/{uid_announcementId}.
  */
-export function useStudentNotifications() {
+export function useStudentNotifications(showArchived = false) {
   const { user, profile, authMode } = useAuth();
+  const userKey = user?.uid || user?.id;
   const [systemNotifs, setSystemNotifs] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [readMap, setReadMap] = useState({}); // { [announcementId]: true }
   const [loading, setLoading] = useState(true);
 
-  // System notifications for this user
+  const [error, setError] = useState("");
+  const [apiUnread, setApiUnread] = useState(0);
+  const generation = useRef(0);
+  const refresh = useCallback(async () => {
+    if (authMode !== "api" || !userKey) return;
+    const request = ++generation.current;
+    try {
+      const data = await notificationsApi.list(showArchived);
+      if (request !== generation.current) return;
+      setSystemNotifs((data.notifications || []).map(item => ({...item,_type:"system"})));
+      setAnnouncements(showArchived ? [] : (data.announcements || []).map(item => ({...item,_type:"announcement"})));
+      setReadMap(Object.fromEntries((data.readAnnouncementIds || []).map(id => [id,true])));
+      setApiUnread(data.totalUnreadCount ?? data.unreadCount ?? 0);
+      setError("");
+    } catch (err) {
+      if (request === generation.current) setError(err.message || "Could not load notifications. Please retry.");
+    } finally { if (request === generation.current) setLoading(false); }
+  }, [authMode, userKey, showArchived]);
   useEffect(() => {
-    if (authMode === "api") {
-      let alive = true;
-      Promise.all([notificationsApi.list(), announcementsApi.list(), announcementsApi.listReads()]).then(([notificationData, announcementData, readData]) => {
-        if (!alive) return;
-        setSystemNotifs((notificationData.notifications || []).map((item) => ({ ...item, _type: "system" })));
-        setAnnouncements((announcementData.announcements || []).map((item) => ({ ...item, _type: "announcement" })));
-        setReadMap(Object.fromEntries((readData.reads || []).filter((item) => item.announcementId).map((item) => [item.announcementId, true])));
-        setLoading(false);
-      }).catch(() => alive && setLoading(false));
-      return () => { alive = false; };
-    }
+    generation.current++;
+    setSystemNotifs([]); setAnnouncements([]); setReadMap({}); setApiUnread(0); setError(""); setLoading(true);
+    if (authMode !== "api") return;
+    if (!userKey) { setLoading(false); return; }
+    refresh();
+    const off = watchNotifications(refresh);
+    return () => { generation.current++; off(); };
+  }, [refresh, authMode, userKey]);
+
+  // Firebase keeps its existing realtime path.
+  useEffect(() => {
+    if (authMode === "api") return;
     if (!user) return;
     const q = query(
       collection(db, "notifications"),
@@ -106,6 +127,7 @@ export function useStudentNotifications() {
 
   // Filter announcements by audience + expiry
   const relevantAnnouncements = useMemo(() => {
+    if (authMode === "api") return announcements;
     const now = Date.now();
     return announcements.filter((a) => {
       // Expired?
@@ -127,7 +149,7 @@ export function useStudentNotifications() {
       }
       return true; // all
     });
-  }, [announcements, profile]);
+  }, [announcements, profile, authMode]);
 
   // Combined feed (newest first)
   const feed = useMemo(() => {
@@ -135,22 +157,23 @@ export function useStudentNotifications() {
       ...a,
       _type: "announcement",
       _read: !!readMap[a.id],
-      _sort: a.createdAt?.seconds || 0,
+      _sort: notificationTime(a.createdAt),
     }));
     const sysItems = systemNotifs.map((n) => ({
       ...n,
       _type: "system",
       _read: n.readByUser === true,
-      _sort: n.createdAt?.seconds || 0,
+      _sort: notificationTime(n.createdAt),
     }));
     return [...annItems, ...sysItems].sort((a, b) => b._sort - a._sort);
   }, [relevantAnnouncements, systemNotifs, readMap]);
 
   const unreadCount = useMemo(() => {
+    if (authMode === "api") return apiUnread;
     const unreadAnn = relevantAnnouncements.filter((a) => !readMap[a.id]).length;
     const unreadSys = systemNotifs.filter((n) => !n.readByUser).length;
     return unreadAnn + unreadSys;
-  }, [relevantAnnouncements, readMap, systemNotifs]);
+  }, [relevantAnnouncements, readMap, systemNotifs, authMode, apiUnread]);
 
   async function markAnnouncementRead(announcementId) {
     if (!user || readMap[announcementId]) return;
@@ -184,12 +207,8 @@ export function useStudentNotifications() {
   async function markAllRead() {
     if (!user) return;
     if (authMode === "api") {
-      await Promise.all(systemNotifs.filter((item) => !item.readByUser).map((item) => notificationsApi.markRead(item.id)));
-      setSystemNotifs((items) => items.map((item) => ({ ...item, readByUser: true })));
-      setReadMap((current) => ({
-        ...current,
-        ...Object.fromEntries(relevantAnnouncements.map((item) => [item.id, true])),
-      }));
+      await notificationsApi.markAllRead();
+      await refresh();
       window.dispatchEvent(new Event(STUDENT_NOTIFICATIONS_UPDATED_EVENT));
       return;
     }
@@ -221,6 +240,7 @@ export function useStudentNotifications() {
   }
 
   return {
+    error, refresh,
     feed,
     announcements: relevantAnnouncements,
     systemNotifs,

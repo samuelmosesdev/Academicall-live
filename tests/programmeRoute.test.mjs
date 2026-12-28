@@ -15,7 +15,7 @@ test('Department renders only a replace redirect, Programme owns the page',()=>{
  assert.match(app,/to={canonicalStudentPath\(pathname \+ search \+ hash\)} replace/);
 });
 test('student navigation and notification defaults generate Programme destinations',()=>{
- for(const f of ['components/UserSidebar.jsx','components/DashboardHero.jsx','pages/UserDashboard.jsx','pages/StudentNotifications.jsx','pages/StudentMaterials.jsx']) {
-  const s=readFileSync(new URL('../src/'+f,import.meta.url),'utf8');assert.ok(!s.includes('"/department"'),f);assert.ok(s.includes('"/programme"'),f);
+ for(const f of ['components/UserSidebar.jsx','components/DashboardHero.jsx','pages/UserDashboard.jsx','lib/notificationState.js','pages/StudentMaterials.jsx']) {
+  const s=readFileSync(new URL('../src/'+f,import.meta.url),'utf8');assert.ok(!s.includes('"/department"'),f);assert.ok(/['"]\/programme['"]/.test(s),f);
  }
 });
