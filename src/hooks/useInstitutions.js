@@ -35,15 +35,15 @@ export function useInstitutionSearch(query, { enabled = true } = {}) {
     const t = setTimeout(() => {
       institutionsApi
         .search({ q: query.trim(), limit: 30 })
-        .then((r) => alive && setState({ results: r.institutions || [], loading: false, error: "" }))
-        .catch((err) => alive && setState({ results: [], loading: false, error: err.message || "Couldn't load institutions" }));
+        .then((r) => alive && setState({ results: r.institutions || [], loading: false, error: "", queryKey: query }))
+        .catch((err) => alive && setState({ results: [], loading: false, error: err.message || "Couldn't load institutions", queryKey: query }));
     }, query ? 250 : 0);
     return () => {
       alive = false;
       clearTimeout(t);
     };
   }, [query, enabled]);
-  return state;
+  return { ...state, results: enabled && state.queryKey === query ? state.results : [], loading: enabled && (state.loading || state.queryKey !== query) };
 }
 
 export function useInstitutionTree(institutionId) {
@@ -70,5 +70,5 @@ export function useInstitutionTree(institutionId) {
       alive = false;
     };
   }, [institutionId]);
-  return state;
+  return { ...state, tree: state.tree?.institution?.id === institutionId ? state.tree : null };
 }

@@ -225,3 +225,28 @@ html.dark .ms-item, html.dark .ms-avatar--blank { background: rgba(255,255,255,.
 html.dark .ms-title, html.dark .ms-comment { color: rgba(255,255,255,.85); }
 html.dark .ms-person { border-color: rgba(255,255,255,.12); }
 html.dark .ms-row.is-new { background: linear-gradient(90deg, rgba(248,243,43,.08), transparent 60%); }
+
+/* Library text and controls must follow their surface in dark mode. */
+html.dark :is(.mm-side__label, .mm-section, .mm-folder__meta, .mm-file__meta, .mm-row--head,
+  .mm-crumbs, .mm-search, .mm-select, .mm-icon--soft, .mm-drop, .mm-empty) { color: #bcb4d2; }
+html.dark .mm-link { color: #e0daee; }
+html.dark .mm-link:hover, html.dark .mm-menu__item:hover, html.dark .mm-picker button:hover:not(:disabled),
+html.dark .mm-icon--soft:hover, html.dark .mm-folder:hover { background: #271b42; color: #f5f2fc; }
+html.dark .mm-link.on { color: #0f0326; }
+html.dark .mm-seg { background: #271b42; }
+html.dark .mm-seg button { color: #bcb4d2; }
+html.dark .mm-seg button.on { background: #454ade; color: #fff; }
+html.dark .mm-row.is-selected { background: #302553; }
+html.dark .mm-drop:not(:disabled):hover { background: #271b42; color: #d7d8ff; }
+html.dark :is(.mm-tag, .mm-folder__badge) { color: #0f0326; }
+html.dark :is(.mm-search, .mm-select, .mm-btn--line, .mm-input, .mm-drop, .mm-empty) { border-color: #655a7f; }
+html.dark .mm-search input::placeholder { color: #bcb4d2; opacity: 1; }
+html.dark .mm-select option { background: #150c2e; color: #f5f2fc; }
+html.dark .mm-menu__item.is-danger { color: #ffb4ad; }
+html.dark .mm-menu__item.is-danger:hover { background: #491e2c; }
+
+html.dark .mm-input::placeholder { color: #bcb4d2; opacity: 1; }
+html.dark :is(.mm-side__hint, .ms-open) { color: #b7b9ff; }
+html.dark :is(.ms-item svg, .ms-item em, .ms-title svg, .ms-empty) { color: #bcb4d2; }
+html.dark .ms-status:not(.is-accepted):not(.is-declined) { background: #271b42; color: #e0daee; }
+html.dark .ms-err { color: #ffb4ad; }

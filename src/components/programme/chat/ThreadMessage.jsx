@@ -1,4 +1,6 @@
-import { Bookmark, Calendar, Clock, MapPin, MessageCircle, MoreHorizontal, Paperclip, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { documentReaderPath, readableDocument } from "../../../lib/documentReader";
+import { Bookmark, Calendar, Clock, MapPin, MessageCircle, Paperclip, Trash2 } from "lucide-react";
 import { toMillis } from "../ProgrammeFeed";
 
 const REACTION_TYPES = {
@@ -39,6 +41,7 @@ export default function ThreadMessage({
   m, sender, photo, role, mine, uid, showAvatar, flash, onReact, onOpenReplies, onDelete, saved, saving, onSave,
 }) {
   const item = m.item;
+  const readerPath = m.kind === "material" ? documentReaderPath(item) : null;
   const at = toMillis(m.at);
   const comments = Array.isArray(item.comments) ? item.comments : [];
   const typeLabel = m.kind === "update" ? "ANNOUNCEMENT" : m.kind === "class" ? "CLASS" : "MATERIAL";
@@ -78,9 +81,9 @@ export default function ThreadMessage({
               <div className="mb-2 flex items-center gap-2 text-[0.62rem] font-bold tracking-[0.12em] text-accent-strong"><Paperclip size={13} /> {typeLabel}</div>
               <p className="font-display text-[0.95rem] font-semibold text-ink">{item.title || "Study material"}</p>
               {item.description && <p className="mt-1 text-sm text-ink-muted">{item.description}</p>}
-              {(item.fileUrl || item.url) && (
-                <a href={item.fileUrl || item.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-9 items-center rounded-full bg-accent px-3 text-xs font-semibold text-white">Open material</a>
-              )}
+              {readerPath ? (
+                <Link to={readerPath} className="mt-3 inline-flex h-9 items-center rounded-full bg-accent px-3 text-xs font-semibold text-white">Open document</Link>
+              ) : <p role="status" className="mt-3 text-xs text-ink-muted">{readableDocument(item).error}</p>}
             </>
           )}
 

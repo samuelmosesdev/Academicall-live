@@ -1,3 +1,4 @@
+import { can } from "../lib/roles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FileText,
@@ -20,8 +21,12 @@ const fieldClass =
   "w-full rounded-lg border border-border-subtle bg-bg-panel px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none";
 
 export default function AdminDocuments() {
-  const { authMode } = useAuth();
-  const { documents, loading, retry } = useAdminDocuments();
+  const { authMode, profile } = useAuth();
+  const canReview = can(profile, "documents.review");
+  const canManage = can(profile, "documents.manage");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(null);
+  const { documents, loading, error: loadError, retry } = useAdminDocuments();
   const { courses } = useCbtData();
   const [search, setSearch] = useState("");
   const [title, setTitle] = useState("");
@@ -47,17 +52,7 @@ export default function AdminDocuments() {
       settingsApi.get("general").then(({ value }) => value && setAiSettings((current) => ({ ...current, ...value }))).catch(() => {});
       return;
     }
-    const unsub = onSnapshot(doc(db, "appSettings", "general"), (snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        setAiSettings({
-          aiAssistEnabled: d.aiAssistEnabled !== false,
-          aiAutoTitle: d.aiAutoTitle !== false,
-          aiSuggestTags: d.aiSuggestTags !== false,
-        });
-      }
-    });
-    return unsub;
+    return undefined;
   }, [authMode]);
 
   const filterDepartments = useMemo(
@@ -79,13 +74,14 @@ export default function AdminDocuments() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return documents;
-    return documents.filter((d) =>
+    const scoped = documents.filter((d) => !statusFilter || d.status === statusFilter);
+    if (!q) return scoped;
+    return scoped.filter((d) =>
       [d.title, d.courseCode, d.courseTitle, d.faculty, d.department, d.level]
         .filter(Boolean)
         .some((f) => f.toLowerCase().includes(q))
     );
-  }, [documents, search]);
+  }, [documents, search, statusFilter]);
 
   // Group list by course for display
   const grouped = useMemo(() => {
@@ -159,18 +155,21 @@ export default function AdminDocuments() {
     if (!ok) return;
     try {
       await documentsApi.remove(docItem.id);
+      await retry();
     } catch (err) {
       appAlert(err.message || "Delete failed.");
     }
   }
 
   async function handleApproval(id, status) {
+    if (reviewBusy) return;
+    setReviewBusy(id);
     try {
       await documentsApi.approve(id, { status });
       await retry?.();
     } catch (err) {
       appAlert(err.message || `Could not ${status} document.`);
-    }
+    } finally { setReviewBusy(null); }
   }
 
   return (
@@ -182,17 +181,17 @@ export default function AdminDocuments() {
             Materials are stored under official courses. Add courses first if the list is empty.
           </p>
         </div>
-        <button
+        {canManage && <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
           className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg-app hover:bg-accent-strong"
         >
           <Upload size={16} />
           {showForm ? "Cancel" : "Upload document"}
-        </button>
+        </button>}
       </div>
 
-      {showForm && (
+      {showForm && canManage && (
         <form
           onSubmit={handleUpload}
           className="space-y-4 rounded-xl border border-border-subtle bg-bg-panel p-5"
@@ -375,6 +374,12 @@ export default function AdminDocuments() {
         />
       </div>
 
+      <label className="flex items-center gap-3 text-sm text-text-primary">Review status
+        <select aria-label="Review status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={fieldClass}>
+          <option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
+        </select>
+      </label>
+      {loadError && <p role="alert" className="text-status-danger">{loadError} <button type="button" onClick={() => retry().catch(() => {})} className="underline">Retry loading documents</button></p>}
       {loading && (
         <div className="text-center text-sm text-text-muted">Loading…</div>
       )}
@@ -382,7 +387,7 @@ export default function AdminDocuments() {
       {!loading && grouped.length === 0 && (
         <div className="rounded-xl border border-border-subtle bg-bg-panel px-4 py-8 text-center text-sm text-text-muted">
           <FileText size={28} className="mx-auto mb-2 opacity-50" />
-          No documents yet. Upload under a course code.
+          No documents match. Change the search or review status filter.
         </div>
       )}
 
@@ -425,13 +430,11 @@ export default function AdminDocuments() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {d.status === "pending" && (
-                      <>
-                        <button type="button" onClick={() => handleApproval(d.id, "approved")} className="rounded-lg bg-aqua-deep px-2.5 py-1 text-xs font-semibold text-white">Approve</button>
-                        <button type="button" onClick={() => handleApproval(d.id, "rejected")} className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700">Reject</button>
-                      </>
-                    )}
-                    {d.status === "approved" && <span className="text-xs font-semibold text-aqua-deep">Approved</span>}
+                    <span className="text-xs font-semibold capitalize text-text-secondary">{d.status || "Unknown status"}</span>
+                    {canReview && <>
+                      {d.status !== "approved" && <button type="button" disabled={!!reviewBusy} onClick={() => handleApproval(d.id, "approved")} className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50">{reviewBusy === d.id ? "Saving…" : "Approve"}</button>}
+                      {d.status !== "rejected" && <button type="button" disabled={!!reviewBusy} onClick={() => handleApproval(d.id, "rejected")} className="rounded-lg border border-status-danger px-2.5 py-1 text-xs font-semibold text-status-danger disabled:opacity-50">{reviewBusy === d.id ? "Saving…" : "Reject"}</button>}
+                    </>}
                     <a
                       href={d.fileUrl}
                       target="_blank"
@@ -441,14 +444,14 @@ export default function AdminDocuments() {
                     >
                       <ExternalLink size={16} />
                     </a>
-                    <button
+                    {canManage && <button
                       type="button"
                       onClick={() => handleDelete(d)}
                       className="rounded-lg p-2 text-text-secondary hover:text-status-danger"
                       aria-label="Delete"
                     >
                       <Trash2 size={16} />
-                    </button>
+                    </button>}
                   </div>
                 </div>
               ))}

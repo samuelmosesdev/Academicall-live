@@ -1,3 +1,4 @@
+import { readableDocument } from "../lib/documentReader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -28,16 +29,10 @@ import {
 } from "../lib/offlineMaterials";
 import { appAlert } from "../lib/dialogs";
 
-function getExtension(name = "", url = "") {
-  const source = name || url;
-  const match = source.split("?")[0].match(/\.([a-zA-Z0-9]+)$/);
-  return match ? match[1].toLowerCase() : "";
-}
-
 function useDocumentRecord(docId) {
   const [record, setRecord] = useState(undefined);
   useEffect(() => {
-    if (!docId) return;
+    if (!docId || docId === "external") { setRecord(null); return; }
     setRecord(undefined);
     let alive = true;
     documentsApi.get(docId)
@@ -62,7 +57,7 @@ export default function DocumentReader() {
 
   // Count material opens + daily streak when reader opens
   useEffect(() => {
-    if (user && docId) {
+    if (user && docId && docId !== "external") {
       recordMaterialOpen(user, docId, profile);
       if (profile) recordDailyActivity(user, profile);
     }
@@ -114,12 +109,12 @@ export default function DocumentReader() {
   const fallbackUrl = search.get("url") || "";
   const fallbackTitle = search.get("title") || "Material";
 
-  const record = item === null && fallbackUrl
+  const record = docId === "external" && fallbackUrl
     ? {
         id: docId || "external",
         title: fallbackTitle,
         fileUrl: fallbackUrl,
-        fileName: fallbackTitle,
+        fileName: "",
         courseCode: search.get("code") || null,
       }
     : item;
@@ -199,7 +194,7 @@ export default function DocumentReader() {
     return { correct, total: quiz.questions.length };
   }, [quiz]);
 
-  if (item === undefined && !fallbackUrl) {
+  if (item === undefined && docId !== "external") {
     return (
       <div className="flex h-[60vh] items-center justify-center text-sm text-ink-muted">
         <Loader2 className="mr-2 animate-spin" size={16} /> Loading document…
@@ -207,11 +202,12 @@ export default function DocumentReader() {
     );
   }
 
-  if (record === null || (!record?.fileUrl && item === null)) {
+  const documentState = readableDocument(record);
+  if (!record || documentState.error) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-center">
         <FileText size={28} className="text-ink-muted" />
-        <p className="text-sm text-ink-muted">This document isn&apos;t available anymore.</p>
+        <p className="text-sm text-ink-muted">{record ? documentState.error : "This document isn’t available anymore."}</p>
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -223,8 +219,7 @@ export default function DocumentReader() {
     );
   }
 
-  const ext = getExtension(record.fileName, record.fileUrl);
-  const isPdf = ext === "pdf" || (record.fileUrl || "").toLowerCase().includes(".pdf");
+  const isPdf = documentState.ext === "pdf";
 
   // In-app PDF viewer — prefer native embed; Google viewer as fallback for office docs
   async function toggleOffline() {

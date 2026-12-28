@@ -4,26 +4,27 @@ import { useInstitutionSearch, useInstitutionTree, institutionLabel } from "../.
 
 /**
  * Pick an institution from the national list (1,600+), then the course you hope to study there.
- * Courses come from that institution's programme list; free text is fine too.
+ * Courses must be selected from that institution's supplied programme list.
  */
 export function InstitutionChoice({ label, hint, value, onChange, exclude, required, optional, onClear }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { results, loading } = useInstitutionSearch(query, { enabled: open });
-  const { tree } = useInstitutionTree(value?.institution?.id);
+  const { tree, loading: coursesLoading, error: coursesError } = useInstitutionTree(value?.institution?.id);
+  const [courseOpen, setCourseOpen] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    if (!open && !courseOpen) return undefined;
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) { setOpen(false); setCourseOpen(false); } };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
-  }, [open]);
+  }, [open, courseOpen]);
 
   const programmes = useMemo(() => {
     const out = new Map();
-    for (const f of tree?.faculties || []) for (const d of f.departments || []) for (const p of d.programs || []) out.set(p.name, p.id);
-    return [...out.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    for (const f of tree?.faculties || []) for (const d of f.departments || []) for (const p of d.programs || []) out.set(p.id, p.name);
+    return [...out.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [tree]);
 
   const inst = value?.institution;
@@ -67,7 +68,7 @@ export function InstitutionChoice({ label, hint, value, onChange, exclude, requi
                 type="button"
                 role="option"
                 aria-selected={inst?.id === r.id}
-                onClick={() => { onChange({ institution: r, course: "", programId: "" }); setOpen(false); setQuery(""); }}
+                onClick={() => { onChange({ institution: r, course: "", programId: "" }); setOpen(false); setCourseOpen(false); setQuery(""); }}
                 className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-bg-panel-alt"
               >
                 <span className="min-w-0 flex-1">
@@ -85,18 +86,36 @@ export function InstitutionChoice({ label, hint, value, onChange, exclude, requi
         <div className="mt-3">
           <label className="mb-1 block text-xs font-medium text-text-secondary">Course you want to study there</label>
           <input
-            list={listId}
-            value={value.course || ""}
+            id={listId}
+            aria-label={`${label} course`}
+            role="combobox"
+            aria-expanded={courseOpen}
+            aria-controls={`${listId}-options`}
+            autoComplete="off"
+            value={value.courseQuery ?? value.course ?? ""}
+            onFocus={() => setCourseOpen(true)}
             onChange={(e) => {
-              const course = e.target.value;
-              const hit = programmes.find(([name]) => name.toLowerCase() === course.toLowerCase());
-              onChange({ ...value, course, programId: hit ? hit[1] : "" });
+              onChange({ ...value, course: "", programId: "", courseQuery: e.target.value });
+              setCourseOpen(true);
             }}
-            placeholder={programmes.length ? "Start typing, e.g. Medicine and Surgery" : "e.g. Computer Science"}
+            onKeyDown={(e) => { if (e.key === "Escape") setCourseOpen(false); }}
+            placeholder="Type to filter courses, then select one"
             className="acx-input"
             maxLength={160}
           />
-          <datalist id={listId}>{programmes.map(([name]) => <option key={name} value={name} />)}</datalist>
+          {courseOpen && <div id={`${listId}-options`} role="listbox" aria-label={`${label} courses`} className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-border-subtle bg-bg-panel p-2">
+            {programmes.filter(([, name]) => name.toLowerCase().includes((value.courseQuery || "").trim().toLowerCase())).map(([id, name]) => (
+              <button key={id} type="button" role="option" aria-selected={value.programId === id}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm text-text-primary hover:bg-bg-panel-alt"
+                onClick={() => { onChange({ ...value, course: name, programId: id, courseQuery: undefined }); setCourseOpen(false); }}>
+                {name}
+              </button>
+            ))}
+            {!coursesLoading && !coursesError && !programmes.some(([, name]) => name.toLowerCase().includes((value.courseQuery || "").trim().toLowerCase())) && <p className="p-2 text-sm text-text-muted">No supplied courses match. Clear the filter or choose another institution.</p>}
+          </div>}
+          {coursesLoading && <p role="status" className="mt-1 text-xs text-text-muted">Loading supplied courses…</p>}
+          {coursesError && <p role="alert" className="mt-1 text-xs text-status-danger">{coursesError}. Reopen this page to retry.</p>}
+          <p className="mt-1 text-xs text-text-muted">Course is optional. Typed text only filters; select a supplied option to save it.</p>
         </div>
       )}
     </div>
@@ -137,6 +156,7 @@ export default function AspirantChoicesForm({ profile, submitLabel = "Save my ch
     setError("");
     if (!first?.institution?.id) { setError("Choose your first-choice institution."); return; }
     if (second?.institution?.id && second.institution.id === first.institution.id) { setError("Your second choice must be a different institution."); return; }
+    if ([first, showSecond ? second : null].some((c) => c?.courseQuery?.trim() && !c.programId)) { setError("Select a course from the supplied options or clear the filter."); return; }
     const score = utmeScore === "" ? null : Number(utmeScore);
     if (score !== null && (Number.isNaN(score) || score < 0 || score > 400)) { setError("UTME scores run from 0 to 400."); return; }
     setBusy(true);

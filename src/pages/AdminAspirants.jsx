@@ -128,6 +128,7 @@ function AspirantDrawer({ id, onClose, onChanged, canManage, canDelete }) {
     catch (e) { notify.error(e.message); } finally { setBusy(""); }
   }
   async function saveChoices() {
+    if ([first, second].some((c) => c?.courseQuery?.trim() && !c.programId)) { notify.error("Select a supplied course or clear the filter"); return; }
     if (!first?.institution?.id) { notify.error("Pick a first choice"); return; }
     setBusy("choices");
     try {
