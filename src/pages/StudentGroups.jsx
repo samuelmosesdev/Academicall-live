@@ -114,7 +114,7 @@ export default function StudentGroups() {
   const showChat = Boolean(groupId);
 
   return (
-    <div className="-mx-4 -my-6 h-[calc(100dvh-4.1rem)] sm:-mx-8 sm:-my-8 lg:mx-0 lg:my-0 lg:h-[calc(100dvh-10rem)]">
+    <div className="mobile-groups-page -mx-4 -my-6 h-[calc(100dvh-4.1rem)] sm:-mx-8 sm:-my-8 lg:mx-0 lg:my-0 lg:h-[calc(100dvh-10rem)]">
       <div className="flex h-full min-h-0 overflow-hidden bg-bg-panel lg:rounded-[1.25rem] lg:border lg:border-border-subtle lg:shadow-[var(--shadow-card,0_1px_2px_rgba(15,3,38,0.04))]">
         {/* Group list */}
         {showList && (

@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "mode": "Real local API/PostgreSQL; synthetic accounts; storage signing/transport fixture; production unverified",
+  "checks": [
+    "Current title, heading, DOM and CSS confirmed",
+    "Desktop dark/light and mobile without horizontal overflow",
+    "All five grouped sections",
+    "Upload focus, actual schedule creation, UI writing and approved upload/edit",
+    "Student immediate visibility, assigned programme ID and legacy redirects"
+  ],
+  "pageErrors": []
+}

@@ -1,3 +1,4 @@
+import { useTheme } from "../context/ThemeContext";
 import {
   GraduationCap,
   LayoutDashboard,
@@ -52,6 +53,7 @@ const NAV_ITEMS = [
 ];
 
 export default function AgentSidebar({ onNavigate }) {
+  const { isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, logout } = useAuth();
@@ -76,7 +78,7 @@ export default function AgentSidebar({ onNavigate }) {
   return (
     <aside className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
       <div className="px-2 pb-4">
-        <img src="/brand/logo-horizontal-reversed.png" alt="Academicall" className="h-[22px] w-auto" />
+        <img src={isDark ? "/brand/logo-horizontal-reversed.png" : "/brand/logo-horizontal.png"} alt="Academicall" className="h-[22px] w-auto" />
       </div>
 
       <div className="mb-6 mx-2 rounded-xl border border-border-subtle bg-bg-panel px-3 py-2.5">

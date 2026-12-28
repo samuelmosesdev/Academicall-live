@@ -1,3 +1,5 @@
+import MoreNavigation from "./pages/MoreNavigation";
+import { canonicalStudentPath } from "./lib/programmeRoute";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { AuthProvider } from "./context/AuthContext";
@@ -92,10 +94,15 @@ function StudentOnly({ children }) {
   return profile?.role === "aspirant" ? <Navigate to="/house" replace /> : children;
 }
 
+function LegacyDepartmentRedirect() {
+  const { pathname, search, hash } = useLocation();
+  return <Navigate to={canonicalStudentPath(pathname + search + hash)} replace />;
+}
+
 function LegacyDashboardRedirect() {
   const { pathname, search, hash } = useLocation();
   const suffix = pathname.replace(/^\/dashboard(?=\/|$)/, "");
-  const destination = suffix && suffix !== "/" ? suffix : "/home";
+  const destination = suffix && suffix !== "/" ? canonicalStudentPath(suffix) : "/home";
   return <Navigate to={{ pathname: destination, search, hash }} replace />;
 }
 
@@ -369,6 +376,7 @@ export default function App() {
               }
             >
               <Route path="/home" element={<DashboardHome />} />
+              <Route path="/more" element={<MoreNavigation />} />
               <Route path="/house" element={<AspirantHouse />} />
               <Route path="/house/:houseId" element={<AspirantHouse />} />
               <Route path="/house/:houseId/t/:threadId" element={<AspirantHouse />} />
@@ -384,7 +392,8 @@ export default function App() {
               <Route path="/notifications" element={<StudentNotifications />} />
               <Route path="/notifications/archived" element={<ArchivedNotifications />} />
               <Route path="/courses" element={<StudentOnly><StudentCourses /></StudentOnly>} />
-              <Route path="/department" element={<StudentOnly><StudentDepartment /></StudentOnly>} />
+              <Route path="/programme/*" element={<StudentOnly><StudentDepartment /></StudentOnly>} />
+              <Route path="/department/*" element={<LegacyDepartmentRedirect />} />
               <Route path="/materials" element={<StudentOnly><StudentMaterials /></StudentOnly>} />
               <Route path="/materials/folder/:courseCode" element={<StudentOnly><StudentMaterialFolder /></StudentOnly>} />
               <Route path="/materials/library" element={<StudentOnly><StudentMaterialsLibrary /></StudentOnly>} />

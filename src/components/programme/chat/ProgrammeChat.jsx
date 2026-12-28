@@ -6,8 +6,8 @@ import ThreadMessage from "./ThreadMessage";
 import ReplySheet from "./ReplySheet";
 import { ownerId, withDividers } from "./chatHelpers";
 
-// Phones: the chat IS the page (full screen, no inner box). From sm up it is the rounded card it was before.
-export const CHAT_FRAME = "fixed inset-0 z-30 flex h-[100dvh] flex-col overflow-hidden bg-surface-light animate-stitch-in sm:static sm:z-auto sm:mx-auto sm:h-[calc(100dvh-8.5rem)] sm:min-h-[30rem] sm:max-w-3xl sm:rounded-3xl sm:border sm:border-border-light sm:shadow-sm";
+// The app shell owns the viewport; the chat fills its available flex area.
+export const CHAT_FRAME = "programme-chat";
 
 const FILTERS = [["all", "All"], ["updates", "Updates"], ["classes", "Classes"], ["materials", "Materials"]];
 
@@ -96,7 +96,7 @@ export default function ProgrammeChat({
   }
 
   return (
-    <div className={CHAT_FRAME}>
+    <div className={CHAT_FRAME} data-programme-chat="viewport-v1">
       {/* header, like a group chat */}
       <header className="border-b border-border-light bg-card-light">
         <div className="flex items-center gap-2.5 px-3 pb-2 pt-[max(0.625rem,env(safe-area-inset-top))] sm:gap-3 sm:px-4 sm:pb-2.5 sm:pt-3">
@@ -145,7 +145,7 @@ export default function ProgrammeChat({
 
       {/* the thread */}
       <div className="relative min-h-0 flex-1">
-        <div ref={scrollRef} onScroll={onScroll} className="chat-wallpaper h-full space-y-1.5 overflow-y-auto overscroll-contain px-2.5 pb-4 pt-2 sm:px-5" aria-label={`Messages for ${audience}`} aria-live="polite">
+        <div data-programme-scroll ref={scrollRef} onScroll={onScroll} className="chat-wallpaper h-full space-y-1.5 overflow-y-auto overscroll-contain px-2.5 pb-4 pt-2 sm:px-5" aria-label={`Messages for ${audience}`} aria-live="polite">
           {rows.length === 0 ? <EmptyThread filter={filter} isRep={isRep} /> : rows.map((row) => {
             if (row.divider) return <DayDivider key={row.key} label={row.label} />;
             const sender = senderOf(row);
@@ -177,7 +177,7 @@ export default function ProgrammeChat({
       {composer.isRep ? (
         <ComposerBar profile={profile} audience={audience} {...composer} />
       ) : (
-        <div className="flex items-center gap-2.5 border-t border-border-light bg-card-light px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs text-ink-muted">
+        <div data-programme-composer className="flex items-center gap-2.5 border-t border-border-light bg-card-light px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs text-ink-muted">
           <Lock size={14} className="shrink-0" />
           <span>Only your Course Rep can post here.<span className="hidden sm:inline"> React to any message, or tap <b className="text-ink">Reply</b> to join the conversation.</span></span>
         </div>
@@ -205,7 +205,7 @@ function ComposerBar({ profile, audience, onPost, onSchedule, onUpload }) {
   const [menu, setMenu] = useState(false);
   const first = String(profile?.nickname || profile?.name || "").split(" ")[0];
   return (
-    <div className="relative border-t border-border-light bg-card-light px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+    <div data-programme-composer className="relative border-t border-border-light bg-card-light px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
       {menu && (
         <>
           <button type="button" aria-label="Close menu" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />

@@ -21,7 +21,7 @@ export default async function integration(page, outputDir='docs/improvements/evi
   await login('user','/materials');
   await page.getByText('My local integration notes',{exact:true}).first().waitFor();
   await shot('14-real-api-library');
-  await page.goto('http://localhost:5173/department');
+  await page.goto('http://localhost:5173/programme');
   const open=page.getByRole('link',{name:'Open document',exact:true});await open.waitFor();
   const count=page.context().pages().length;await open.click();await page.waitForURL('**/reading-hub/doc/ui-improvements-pdf');
   await page.getByText('Real local API and PostgreSQL.',{exact:false}).first().waitFor({timeout:30000});

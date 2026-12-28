@@ -183,3 +183,12 @@ html.dark .news-suggest { background: #170d33; border-color: #2e2357; }
 /* Story pages use text-ink-muted for meta and summaries; lift it a step for reading */
 html.dark:not(:has(.theme-light-only)) .news-page .text-ink-muted { color: #b9b1d3; }
 html.dark:not(:has(.theme-light-only)) .news-page .text-text-secondary { color: #d6d0e8; }
+
+/* Light-theme counterparts for the shared sidebar footer. */
+html:not(.dark) .sidebar-ink .sidebar-footer { background: #fbf9f4; border-top-color: #ded7e9; }
+html:not(.dark) .sidebar-ink .theme-switch { background: #eeeaf8; }
+html:not(.dark) .sidebar-ink .theme-switch button { color: #51475f; }
+html:not(.dark) .sidebar-ink .theme-switch button:hover { background: #e7e0f5; color: #2f33b8; }
+html:not(.dark) .sidebar-ink .theme-switch button[aria-pressed="true"] { background: #454ade; color: #fff; }
+html:not(.dark) .sidebar-ink .sidebar-logout { color: #51475f; }
+html:not(.dark) .sidebar-ink .sidebar-logout:hover { background: #f9e8ec; color: #942438; }

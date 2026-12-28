@@ -15,7 +15,7 @@ This is a CHANGED-FILES-ONLY overlay, not a complete application. No deployment 
 
 ## Automated verification
 
-Frontend helper/existing Pages tests: `node --test tests/documentReader.test.mjs functions/_shared/og.test.mjs`.
+Frontend helper/existing Pages tests: `node --test tests/userNavigation.test.mjs tests/programmeRoute.test.mjs tests/documentReader.test.mjs functions/_shared/og.test.mjs`.
 
 For real API tests, create a DISPOSABLE local PostgreSQL database called `academicall_test`. Example: `docker run -d --name academicall-improvements-db -e POSTGRES_PASSWORD=academicall-local-test -e POSTGRES_DB=academicall_test -p 127.0.0.1:55432:5432 postgres:16-alpine`.
 From `Academicall-api/`, set `DATABASE_URL=postgresql://postgres:academicall-local-test@127.0.0.1:55432/academicall_test`, run `npx prisma migrate deploy`, `npx prisma generate`, `npm run build`, then `node --test tests/improvements.test.mjs`. Test guards refuse nonlocal/non-test database URLs. All accounts/data are synthetic.
@@ -34,3 +34,13 @@ For the real local UI/API/PostgreSQL checks, in a separate terminal from API roo
 ## Rollback
 
 Restore only the changed source files to their previously backed-up versions in BOTH repositories; remove the newly added `src/lib/documentReader.js` and test/report files if desired. Rebuild/redeploy each previous release through the normal process. No database rollback is required because this change adds no migration and does not rewrite saved data. Admin review actions performed after installing still persist: use the review controls deliberately to undo a particular approve/reject decision; restoring code does not reverse data edits.
+
+Course Rep follow-up: also install `src/pages/CourseRepPanel.jsx` and `Academicall-api/src/controllers/announcements.controller.ts` from this cumulative overlay. Read COURSE-REP-ADDENDUM.md. Reproduce rep/student smoke using the same local servers and `node docs/improvements/run-browser.mjs --rep`.
+
+Programme route addition: see PROGRAMME-ROUTE-ADDENDUM.md. Canonical student destination is `/programme`; old Department URLs are redirect-only. Copy all listed frontend link/routing files and API moderation/document files from the manifest. No catalogue data removal or backend membership API rename is required.
+
+Final UI additions: see UI-AND-CHAT-ADDENDUM.md. Include the new course-rep/programme-layout stylesheets and modified UserLayout/ProgrammeChat/StudentDepartment/CourseRepPanel source. Test with --rep and --layout. No new migrations or dependencies.
+
+Sidebar theme follow-up: read SIDEBAR-THEME-ADDENDUM.md. Copy the cumulative sidebar components plus index/dark-theme stylesheets; no new logo assets, dependencies or migrations. Run browser checks with `--sidebar`.
+
+Mobile navigation follow-up: read MOBILE-NAVIGATION-ADDENDUM.md. Install the new shared navigation data, MobileBottomNav, MoreNavigation and mobile stylesheet with the updated App/UserLayout/sidebar/reader/group files. No new dependencies or migrations. Reproduce role-specific bottom-bar/More checks with `--mobile-nav`; desktop sidebar checks use `--sidebar`, and chat viewport checks use `--layout`.

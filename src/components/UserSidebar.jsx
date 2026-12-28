@@ -1,84 +1,20 @@
-import {
-  Feather,
-  LayoutDashboard,
-  BookOpen,
-  BookOpenText,
-  ClipboardCheck,
-  Library,
-  Calendar,
-  Bell,
-  Crown,
-  UserCircle,
-  Settings,
-  Lock,
-  BookMarked,
-  CalendarPlus,
-  Building2,
-  MessagesSquare,
-  ShieldCheck,
-  Newspaper,
-  PenSquare,
-  Compass,
-  Shield,
-  Target,
-  MonitorCheck,
-} from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
+import { Crown, Lock } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { isHouseLeader, isNewsAgent, isSecretary } from "../lib/roles";
+import { userNavigation, navigationActive } from "../lib/userNavigation";
 import { useAuth } from "../context/AuthContext";
 import { isPro } from "../lib/subscription";
 import { useUserDashboardData } from "../hooks/useUserDashboardData";
 import { useGroups } from "../hooks/useGroups";
 import SidebarFooter from "./SidebarFooter";
 
-const NAV_ITEMS = [
-  { section: "Study" },
-  { label: "Dashboard", icon: LayoutDashboard, to: "/home" },
-  { label: "Courses", icon: BookOpen, to: "/courses" },
-  { label: "Programme", icon: Building2, to: "/department", badgeKey: "dept" },
-  { label: "Groups", icon: MessagesSquare, to: "/groups", badgeKey: "groups" },
-  { label: "Library", icon: Library, to: "/materials" },
-  { label: "Vault", icon: ShieldCheck, to: "/vault" },
-  { label: "News", icon: Newspaper, to: "/news" },
-  { label: "News desk", icon: PenSquare, to: "/news/desk", newsAgentOnly: true },
-  { label: "Secretariat", icon: Feather, to: "/secretariat", secretaryOnly: true },
-  { label: "House desk", icon: Shield, to: "/house-desk", houseLeaderOnly: true },
-  { label: "Practice/CBT", icon: ClipboardCheck, to: "/practice" },
-  { label: "Reading Hub", icon: BookOpenText, to: "/reading-hub" },
-  { label: "Reference", icon: BookMarked, to: "/reference" },
-  { label: "Timetable", icon: Calendar, to: "/timetable", proOnly: true },
-  { section: "Course rep", courseRepOnly: true },
-  { label: "Course Rep", icon: CalendarPlus, to: "/course-rep", courseRepOnly: true },
-  { section: "Account" },
-  { label: "Notifications", icon: Bell, to: "/notifications", badgeKey: "notif" },
-  { label: "Archived", icon: BookOpen, to: "/notifications/archived" },
-  { label: "Profile", icon: UserCircle, to: "/profile" },
-  { label: "Settings", icon: Settings, to: "/settings" },
-];
-
-/** Aspirants: no department, courses or materials yet. Their home is the Aspirant House. */
-const ASPIRANT_NAV = [
-  { section: "Admission" },
-  { label: "Dashboard", icon: LayoutDashboard, to: "/home" },
-  { label: "Aspirant House", icon: Compass, to: "/house", badgeKey: "house" },
-  { label: "My choices", icon: Target, to: "/choices" },
-  { label: "UTME CBT", icon: MonitorCheck, to: "/utme" },
-  { label: "News", icon: Newspaper, to: "/news" },
-  { label: "Practice/CBT", icon: ClipboardCheck, to: "/practice" },
-  { label: "Vault", icon: ShieldCheck, to: "/vault" },
-  { section: "Account" },
-  { label: "Notifications", icon: Bell, to: "/notifications", badgeKey: "notif" },
-  { label: "Archived", icon: BookOpen, to: "/notifications/archived" },
-  { label: "Profile", icon: UserCircle, to: "/profile" },
-  { label: "Settings", icon: Settings, to: "/settings" },
-];
 
 export default function UserSidebar({ onNavigate }) {
+  const { isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, user } = useAuth();
   const pro = isPro(profile);
-  const isRep = profile?.role === "courseRep";
   const aspirant = profile?.role === "aspirant";
   const { totalUnread: groupUnread = 0 } = useGroups(user?.uid);
   const { unreadCount: unread = 0 } = useUserDashboardData();
@@ -91,30 +27,19 @@ export default function UserSidebar({ onNavigate }) {
   return (
     <aside className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
       <button type="button" onClick={() => go("/home")} className="px-3 pb-3 text-left" aria-label="Dashboard">
-        <img src="/brand/logo-horizontal-reversed.png" alt="Academicall" className="h-[22px] w-auto" />
+        <img src={isDark ? "/brand/logo-horizontal-reversed.png" : "/brand/logo-horizontal.png"} alt="Academicall" className="h-[22px] w-auto" />
       </button>
 
       <nav className="flex-1">
-        {(aspirant ? ASPIRANT_NAV : NAV_ITEMS).filter((item) => {
-          if (item.courseRepOnly) return isRep;
-          if (item.newsAgentOnly) return isNewsAgent(profile);
-          if (item.secretaryOnly) return isSecretary(profile);
-          if (item.houseLeaderOnly) return isHouseLeader(profile);
-          return true;
-        }).map((item) => {
+        {userNavigation(profile).map((item) => {
           if (item.section) return <p key={item.section} className="nav-section">{item.section}</p>;
           const { label, icon: Icon, to, proOnly, badgeKey } = item;
-          const isActive =
-            to === "/home"
-              ? location.pathname === "/home"
-              : to === "/notifications"
-                ? location.pathname === to
-                : location.pathname.startsWith(to);
+          const isActive = navigationActive(to, location.pathname);
           const locked = proOnly && !pro;
           const badgeCount = badgeKey === "groups" ? groupUnread : badgeKey === "house" ? 0 : unread;
           const showBadge =
             badgeCount > 0 &&
-            (badgeKey === "notif" || badgeKey === "groups" || (badgeKey === "dept" && location.pathname !== "/department"));
+            (badgeKey === "notif" || badgeKey === "groups" || (badgeKey === "dept" && location.pathname !== "/programme"));
           return (
             <button
               key={label}

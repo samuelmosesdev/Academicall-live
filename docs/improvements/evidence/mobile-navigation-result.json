@@ -1,0 +1,197 @@
+{
+  "result": "PASS",
+  "mode": "Actual local UI/API, synthetic accounts; production unverified",
+  "checks": [
+    "Student/aspirant role shortcuts and active states",
+    "No mobile sidebar or hamburger",
+    "320/390/430px fixed bar and composer/reader clearance",
+    "All More destination cards, permission filtering, theme/logout controls",
+    "Theme persistence, direct routes and back navigation",
+    "Desktop sidebar preserved in both themes"
+  ],
+  "metrics": [
+    {
+      "width": 390,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 380,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 380,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 320,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 320,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 390,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 390,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 430,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 430,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 430,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 430,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 420,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 420,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 420,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 420,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 430,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 430,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 420,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 420,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 430,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 430,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 420,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 420,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 420,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 420,
+      "visibleSidebars": 0
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "bar": {
+        "x": 0,
+        "y": 780,
+        "width": 430,
+        "height": 64,
+        "bottom": 844
+      },
+      "position": "fixed",
+      "scrollWidth": 430,
+      "visibleSidebars": 0
+    }
+  ],
+  "pageErrors": []
+}

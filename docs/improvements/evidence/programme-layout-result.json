@@ -1,0 +1,85 @@
+{
+  "result": "PASS",
+  "mode": "Real local API/PostgreSQL; synthetic accounts/conversation; production not tested",
+  "metrics": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "main": {
+        "x": 264,
+        "y": 87.265625,
+        "width": 1176,
+        "height": 912.734375,
+        "bottom": 1000
+      },
+      "chat": {
+        "x": 264,
+        "y": 87.265625,
+        "width": 1176,
+        "height": 912.734375,
+        "bottom": 1000
+      },
+      "composer": {
+        "x": 264,
+        "y": 933,
+        "width": 1176,
+        "height": 67,
+        "bottom": 1000
+      },
+      "scroll": {
+        "client": 737,
+        "total": 4921
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "body": {
+        "height": 1000,
+        "width": 1440
+      },
+      "navTop": 0,
+      "display": "flex"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "main": {
+        "x": 0,
+        "y": 65,
+        "width": 390,
+        "height": 715,
+        "bottom": 780
+      },
+      "chat": {
+        "x": 0,
+        "y": 65,
+        "width": 390,
+        "height": 715,
+        "bottom": 780
+      },
+      "composer": {
+        "x": 0,
+        "y": 713,
+        "width": 390,
+        "height": 67,
+        "bottom": 780
+      },
+      "scroll": {
+        "client": 549,
+        "total": 7105
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "body": {
+        "height": 844,
+        "width": 390
+      },
+      "navTop": 780,
+      "display": "flex"
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,5 +1,8 @@
+import "../mobile-navigation.css";
+import MobileBottomNav from "../components/MobileBottomNav";
+import "../programme-layout.css";
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import UserSidebar from "../components/UserSidebar";
 import UserTopbar from "../components/UserTopbar";
 import {
@@ -20,42 +23,32 @@ export default function UserLayout() {
 }
 
 function UserLayoutShell() {
+  const { pathname } = useLocation();
+  const programmeLayout = pathname === "/programme" || pathname.startsWith("/programme/");
   const { profile, unreadCount } = useUserDashboardData();
   const [search, setSearch] = useState("");
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-bg-app transition-colors duration-300">
+    <div className={`mobile-navigation-shell flex min-h-screen bg-bg-app transition-colors duration-300 ${programmeLayout ? "programme-shell" : ""}`}>
       <div className="sticky top-0 hidden h-screen lg:flex">
-        <UserSidebar onNavigate={() => setMobileNavOpen(false)} />
+        <UserSidebar />
       </div>
 
-      {mobileNavOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div className="animate-slide-in">
-            <UserSidebar onNavigate={() => setMobileNavOpen(false)} />
-          </div>
-          <div
-            className="animate-fade flex-1 bg-midnight/50 backdrop-blur-[2px]"
-            onClick={() => setMobileNavOpen(false)}
-          />
-        </div>
-      )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={`flex min-w-0 flex-1 flex-col ${programmeLayout ? "programme-content" : ""}`}>
         <UserTopbar
           profile={profile}
           unreadCount={unreadCount}
           search={search}
           onSearchChange={setSearch}
-          onMenu={() => setMobileNavOpen(true)}
         />
 
         {/* More breathing room on mobile */}
-        <main className="animate-stitch-in mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
+        <main className={programmeLayout ? "programme-main" : "animate-stitch-in mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10"}>
           <Outlet />
         </main>
       </div>
+      <MobileBottomNav />
     </div>
   );
 }

@@ -1,0 +1,121 @@
+{
+  "result": "PASS",
+  "mode": "Actual local UI and API, synthetic accounts; production unverified",
+  "checks": [
+    "Student/admin/agent sidebars use shared theme",
+    "Light/dark toggles, correct logo and reload persistence",
+    "Desktop/mobile navigation and no horizontal overflow",
+    "Measured light navigation/active/section contrast >=4.5:1"
+  ],
+  "samples": [
+    {
+      "sidebar": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(251, 249, 244)"
+      },
+      "nav": {
+        "fg": "rgb(81, 71, 95)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "active": {
+        "fg": "rgb(47, 51, 184)",
+        "bg": "rgb(233, 231, 252)"
+      },
+      "section": {
+        "fg": "rgb(106, 96, 123)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "footer": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(251, 249, 244)"
+      },
+      "navContrast": 8.259559448149806,
+      "activeContrast": 7.566355753374939
+    },
+    {
+      "sidebar": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(7, 2, 15)"
+      },
+      "nav": {
+        "fg": "rgba(236, 232, 248, 0.66)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "active": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgba(255, 255, 255, 0.08)"
+      },
+      "section": {
+        "fg": "rgba(236, 232, 248, 0.6)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "footer": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(7, 2, 15)"
+      },
+      "navContrast": 7.453500672803835,
+      "activeContrast": 17.705012900744485
+    },
+    {
+      "sidebar": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(251, 249, 244)"
+      },
+      "nav": {
+        "fg": "rgb(81, 71, 95)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "active": {
+        "fg": "rgb(47, 51, 184)",
+        "bg": "rgb(233, 231, 252)"
+      },
+      "section": {
+        "fg": "rgb(106, 96, 123)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "footer": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(251, 249, 244)"
+      },
+      "navContrast": 8.259559448149806,
+      "activeContrast": 7.566355753374939
+    },
+    {
+      "sidebar": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(251, 249, 244)"
+      },
+      "nav": {
+        "fg": "rgb(81, 71, 95)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "active": {
+        "fg": "rgb(47, 51, 184)",
+        "bg": "rgb(233, 231, 252)"
+      },
+      "section": null,
+      "footer": null,
+      "navContrast": 8.259559448149806,
+      "activeContrast": 7.566355753374939
+    },
+    {
+      "sidebar": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(251, 249, 244)"
+      },
+      "nav": {
+        "fg": "rgb(81, 71, 95)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "active": {
+        "fg": "rgb(15, 3, 38)",
+        "bg": "rgb(231, 224, 245)"
+      },
+      "section": null,
+      "footer": null,
+      "navContrast": 8.259559448149806,
+      "activeContrast": 15.432187091030706
+    }
+  ],
+  "pageErrors": []
+}

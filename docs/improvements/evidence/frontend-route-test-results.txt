@@ -1,0 +1,22 @@
+✔ injectMetadata replaces the marked metadata block (2.445914ms)
+✔ metadata values are HTML-escaped (0.321449ms)
+✔ article metadata includes optional article fields (4.505677ms)
+✔ Programme uses a same-app encoded document route (3.630877ms)
+✔ extensionless title falls back to URL extension and ignores query/fragment (0.733928ms)
+✔ external fallback preserves parameters safely (0.457734ms)
+✔ unsafe, missing, unsupported or malformed documents cannot open (2.063217ms)
+✔ supported images and office documents retain their file type (0.722322ms)
+✔ legacy Department and dashboard deep links preserve suffix, search and hash (1.922957ms)
+✔ Department renders only a replace redirect, Programme owns the page (3.981388ms)
+✔ student navigation and notification defaults generate Programme destinations (9.987608ms)
+✔ student and aspirant shortcuts are actual role-available destinations (3.867685ms)
+✔ More list retains role/duty filtering and has descriptions for every sidebar destination (0.541123ms)
+✔ active destinations handle nested routes, reader aliases and route boundaries (0.37833ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1411.69529

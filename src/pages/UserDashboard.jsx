@@ -522,7 +522,7 @@ export default function UserDashboard() {
         {feedTab === "department" && department && (
           <button
             type="button"
-            onClick={() => navigate("/department")}
+            onClick={() => navigate("/programme")}
             className="mt-3 text-sm font-semibold text-teal hover:underline inline-flex items-center gap-1"
           >
             Open full Department Hub <ArrowRight size={14} />

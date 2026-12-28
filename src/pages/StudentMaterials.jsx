@@ -362,7 +362,7 @@ export default function StudentMaterials() {
                 <button type="button" className="mm-btn mm-btn--ink" onClick={() => (upload?.allowed ? fileInput.current?.click() : setDialog({ kind: "premium" }))}><Upload size={16} /> Upload files</button>
                 <button type="button" className="mm-btn mm-btn--line" onClick={() => setDialog({ kind: "folder", parentId: null })}><FolderPlus size={16} /> New folder</button>
               </div>
-              <p className="mt-4 text-xs text-ink-muted">Tip: you can also drop files anywhere on this page. Items you save from <Link to="/department" className="font-semibold text-violet">Programme</Link> show up here too.</p>
+              <p className="mt-4 text-xs text-ink-muted">Tip: you can also drop files anywhere on this page. Items you save from <Link to="/programme" className="font-semibold text-violet">Programme</Link> show up here too.</p>
             </div>
           )}
 

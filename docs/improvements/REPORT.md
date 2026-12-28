@@ -31,3 +31,42 @@ The additional Admin Settings failed-read/default-overwrite finding was deferred
 Evidence limitation: screenshot 15 shows reader chrome and page count but its PDF canvas appears blank. The browser assertion did find the expected PDF text layer before capture; this is not sufficient visual proof of painted page content. Treat visible PDF canvas painting as unverified by that screenshot.
 
 All screenshots are actual browser captures. Test scripts and report are included; dependencies, generated build outputs, credentials and environment files are excluded. See INSTALL-AND-ROLLBACK.md for both repository roots, reproduction, migration and rollback instructions.
+
+
+## Course Rep follow-up completed
+
+See COURSE-REP-ADDENDUM.md. Fixed the rep writing modal's missing API/programme props, panel programme scope, announcement institution/stream publication, explicit institution/course validation and current-assignment checks on rep edits. Programme uploads publish approved immediately without admin review; edits stay approved. Ordinary students cannot publish programme materials or forge their role.
+
+Final follow-up results: frontend production build passed; actual API TypeScript build passed after correcting a realtime-event call signature. Expanded real API/PostgreSQL suite: **12 passed, 0 failed** (includes all previous 7 plus 5 Course Rep cases). Earlier frontend/helper suite: **8 passed, 0 failed**. Rep browser smoke: **PASS**, zero uncaught page exceptions; rep wrote via UI, uploaded via UI, create response was approved, content edit stayed approved, student immediately saw the post and edited material. Screenshots **19–21** are actual captures. Presign response and object-storage transport are explicitly LOCAL FIXTURES; app create/edit/read/auth endpoints and PostgreSQL were real. Production R2 signing/upload and production integration remain unverified. No deployment/push/production mutation.
+
+
+## Programme-only route follow-up completed
+
+Canonical student destination is now `/programme`; legacy `/department` and `/dashboard/department` routes only replace-redirect, preserving path suffix/query/fragment. Student navigation, dashboard/library links, notification defaults/stored legacy notification targets and generated moderation links now resolve to Programme. Rep publication labels now consistently say Programme. Rep uploads include the assigned programme ID and server-side ID/institution/assignment validation. Catalogue hierarchy, department backend APIs and database records are preserved; no migration is added.
+
+Final results after this addition: **frontend build PASS; actual API TypeScript build PASS; 11/11 frontend/helper/route tests PASS; 12/12 real API/PostgreSQL tests PASS**. Course Rep/student browser smoke rerun PASS with zero uncaught page errors, including an asserted programme ID in the real upload-metadata request, immediate student visibility and both legacy URL redirects with query/hash intact. Screenshots 19–21 were refreshed with Programme wording; screenshot 22 shows active Programme navigation after legacy redirect. Storage signing/transport remains explicitly a local fixture; production remains unverified. Earlier screenshots 01–18 record the earlier completed checks and can show historical wording.
+
+
+## Final Course Rep UI + full Programme chat follow-ups
+
+Completed both UI additions; see UI-AND-CHAT-ADDENDUM.md and COURSE-REP-UI-DESIGN.md. Reference: vendored Linear product layout, adapted to existing Academicall theme. A generated UI probe was used for calibration and a real-render revision corrected the app's editorial heading defaults; probe and actual captures are delivered separately because a cross-runtime raster comparison could not be composed. Generated imagery is not test evidence.
+
+Final production frontend build passed; the actual API build previously passed and API source is unchanged by these UI follow-ups. Re-ran **11 frontend/helper/route tests (11 passed)** and **12 real API/PostgreSQL tests (12 passed)**. Rep browser smoke passed all grouped sections, upload focus, real schedule creation, write/upload/approved edit, immediate student visibility, programme ID and redirects. Programme layout browser smoke passed desktop/mobile dimension, bottom-composer, internal long-thread scrolling, no page/horizontal overflow, composer opening and navigation checks. Passing runs had zero uncaught page exceptions. Screenshots 23–27 are current UI captures. An initial instrumentation-only iframe localStorage error was fixed by limiting test initialization to the top frame; a repeated-suite rate-limit hit was resolved by restarting the disposable fixture server, then the clean layout run passed.
+
+No production deploy/push/data mutation. Storage presign/transport stays a labelled local fixture; production R2/live integration, native keyboard/safe-area behavior remain unverified. All earlier source fixes are retained.
+
+
+## Sidebar theme follow-up completed
+
+Automatic theme-aware sidebar delivered for student/Course Rep, admin, agent and mobile drawer, using the existing app theme and persistence. Light surface/text/logo/active/hover/footer/border states added; existing dark palette retained with more readable small section labels. No new picker or backend behavior. See SIDEBAR-THEME-ADDENDUM.md.
+
+Fresh verification: frontend production build PASS; 11/11 frontend/helper/route tests PASS; 12/12 real API/PostgreSQL regressions PASS. Sidebar browser smoke PASS for all three account layouts, desktop/mobile toggles and navigation, correct logos, preference/reload persistence, no horizontal drawer overflow and measured text contrast. Zero uncaught UI exceptions in the passing run. Current sidebar screenshots: 28–33. App/API/DB were local and real, accounts synthetic; production remains unverified. No deployment/public push. Earlier Course Rep, Programme chat and other cumulative changes are retained.
+
+
+## Mobile bottom navigation follow-up
+
+Completed mobile student/Course Rep and aspirant bottom bars and protected `/more` cards page; see MOBILE-NAVIGATION-ADDENDUM.md. The mobile sidebar/drawer/hamburger is removed from this app shell, desktop navigation/theme remains, and More uses the same permission-filtered destination data as the sidebar. Programme composer, reader, groups and Library controls have bottom-bar clearance. Settings/theme/logout remain reachable. No new preference, feature, backend authorization change, dependency or migration.
+
+Final verification for this addition: production frontend build PASS; **14/14 frontend/helper/navigation/route tests PASS** and **12/12 real API/PostgreSQL regressions PASS**. Mobile navigation browser smoke PASS with student, aspirant and Course Rep accounts at 320/390/430px, no mobile sidebar/hamburger or horizontal overflow, fixed bar bounds, active routes, all permitted More cards, hidden unauthorized cards, theme persistence, logout cancellation, direct routes/back navigation, reader/composer/account-control clearance and desktop light/dark sidebar parity. Passing runs had zero uncaught page exceptions. Long-conversation Programme layout smoke rerun PASS with bottom-bar-aware composer bounds, internal scrolling and navigation. Current screenshots 34–43 and refreshed 26–27 record the new behavior. The earlier mobile drawer screenshots record the superseded sidebar checkpoint. API build status remains the earlier PASS; API source was unchanged by this addition.
+
+A first dense browser pass exhausted the local general API rate limit. The final suite simulates documentation-range local client IPs, while keeping authentication, API responses and database integration real. No production rate-limit change was made. Real device keyboard/notch behavior and production integration remain unverified. All earlier cumulative fixes remain included; earlier storage upload checks still carry their local-object-storage-fixture caveat.

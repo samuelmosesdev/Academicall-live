@@ -1,0 +1,68 @@
+PUT /api/v1/aspirant/me 200 127.033 ms - -
+✔ aspirant accepts a supplied programme and stores the canonical name (345.072806ms)
+PUT /api/v1/aspirant/me 400 19.644 ms - 53
+PUT /api/v1/aspirant/me 400 18.749 ms - 57
+PUT /api/v1/aspirant/me 400 70.616 ms - 57
+PUT /api/v1/aspirant/me 400 31.489 ms - 57
+PUT /api/v1/aspirant/me 400 11.346 ms - 43
+✔ invalid courses, forged institutions and cross-institution programmes fail before replacing choices (195.822679ms)
+PUT /api/v1/aspirant/me 200 65.953 ms - -
+PUT /api/v1/aspirant/me 400 9.222 ms - 62
+✔ course is optional and duplicate institutions are rejected (83.303957ms)
+PUT /api/v1/aspirant/me 401 0.643 ms - 51
+PUT /api/v1/aspirant/me 403 7.221 ms - 56
+PATCH /api/v1/admin/aspirants/939af3ce-1e41-43c1-a720-ff029613a0fe 403 5.243 ms - 124
+PATCH /api/v1/admin/aspirants/939af3ce-1e41-43c1-a720-ff029613a0fe 400 23.319 ms - 57
+PATCH /api/v1/admin/aspirants/939af3ce-1e41-43c1-a720-ff029613a0fe 200 35.811 ms - 711
+✔ self-service requires authentication and aspirant role; admin edits share validation (84.10384ms)
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 401 1.442 ms - 51
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 403 6.356 ms - 124
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 404 8.472 ms - 30
+✔ document review rejects unauthenticated, unprivileged and cross-institution requests (22.356287ms)
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 400 4.613 ms - 134
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 400 3.291 ms - 193
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 400 4.733 ms - 168
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 400 3.215 ms - 199
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 400 3.441 ms - 118
+✔ malformed review status never silently approves (30.471511ms)
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 200 8.151 ms - 844
+POST /api/v1/documents/6d8cd9e2-6d81-4a45-a164-72fcba93e119/approve 200 8.079 ms - 844
+✔ authorized document review supports rejection and reversal with attribution (23.115763ms)
+POST /api/v1/documents 201 21.763 ms - 887
+GET /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 200 9.925 ms - -
+GET /api/v1/documents 200 12.531 ms - -
+✔ Course Rep upload publishes immediately even with autoPublish false and pending requested (54.16523ms)
+PATCH /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 200 19.174 ms - 891
+GET /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 200 4.939 ms - -
+✔ Course Rep content edits remain immediately visible without an approval action (28.272149ms)
+POST /api/v1/documents 403 2.821 ms - 55
+POST /api/v1/documents 403 2.202 ms - 55
+PATCH /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 403 4.447 ms - 21
+✔ students cannot forge a rep role or publish/edit programme materials (13.480177ms)
+POST /api/v1/documents 403 4.341 ms - 86
+POST /api/v1/documents 403 3.439 ms - 86
+POST /api/v1/documents 403 3.862 ms - 86
+POST /api/v1/documents 403 3.653 ms - 86
+POST /api/v1/documents 403 5.806 ms - 116
+POST /api/v1/documents 403 7.512 ms - 79
+POST /api/v1/documents 400 2.382 ms - 164
+POST /api/v1/documents 400 2.348 ms - 55
+POST /api/v1/documents 400 2.406 ms - 99
+POST /api/v1/documents 400 2.372 ms - 165
+PATCH /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 400 8.609 ms - 128
+PATCH /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 400 7.611 ms - 55
+PATCH /api/v1/documents/7d1a4e19-b90a-4ded-b6ac-c007458a164c 403 5.782 ms - 71
+✔ rep scope, course and malformed requests are enforced before publication (82.677792ms)
+POST /api/v1/announcements 201 10.190 ms - 539
+GET /api/v1/feed/course?program=Computer%20Science 200 14.155 ms - 618
+POST /api/v1/announcements 403 2.101 ms - 129
+POST /api/v1/announcements 403 3.512 ms - 64
+✔ rep announcements publish to the assigned institution feed and are immediately readable (35.394213ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1825.150056

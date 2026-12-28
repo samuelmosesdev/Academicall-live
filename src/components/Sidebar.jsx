@@ -1,3 +1,4 @@
+import { useTheme } from "../context/ThemeContext";
 import {
   LayoutDashboard,
   Users,
@@ -56,6 +57,7 @@ const NAV_ITEMS = [
 ];
 
 export default function Sidebar({ onNavigate }) {
+  const { isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -74,7 +76,7 @@ export default function Sidebar({ onNavigate }) {
   return (
     <aside className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
       <div className="px-3 pb-6">
-        <img src="/brand/logo-horizontal-reversed.png" alt="Academicall" className="h-[22px] w-auto" />
+        <img src={isDark ? "/brand/logo-horizontal-reversed.png" : "/brand/logo-horizontal.png"} alt="Academicall" className="h-[22px] w-auto" />
       </div>
 
       <nav className="flex-1 space-y-1">
@@ -104,7 +106,7 @@ export default function Sidebar({ onNavigate }) {
       <button
         type="button"
         onClick={handleLogout}
-        className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.87rem] text-[#ff9d95] hover:bg-white/5"
+        className="sidebar-admin-logout mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.87rem] text-[#ff9d95] hover:bg-white/5"
       >
         <LogOut size={17} />
         Log out

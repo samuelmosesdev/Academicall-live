@@ -451,6 +451,41 @@ html.dark .sidebar-ink {
 }
 .sidebar-ink { scrollbar-color: rgba(255, 255, 255, 0.14) transparent; }
 
+/* Sidebars follow the same theme as the page, including mobile drawers. */
+html:not(.dark) .sidebar-ink {
+  --color-text-primary: #0f0326;
+  --color-text-secondary: #51475f;
+  --color-text-muted: #6a607b;
+  --color-bg-panel: #ffffff;
+  --color-bg-panel-alt: #eeeaf8;
+  --color-bg-elevated: #e7e0f5;
+  --color-bg-hover: #ebe5f7;
+  --color-border-subtle: #ded7e9;
+  --color-border-light: #ded7e9;
+  --color-ink: #0f0326;
+  --color-ink-muted: #6a607b;
+  --color-accent: #454ade;
+  --color-accent-strong: #2f33b8;
+  --color-accent-soft: #eae9fc;
+  --color-teal: #454ade;
+  --color-teal-soft: #eae9fc;
+  background: #fbf9f4;
+  color: #0f0326;
+  border-right: 1px solid #ded7e9;
+  scrollbar-color: #c8bfd7 transparent;
+}
+html:not(.dark) .sidebar-ink .nav-item-active {
+  background: #e9e7fc !important;
+  color: #2f33b8 !important;
+}
+html:not(.dark) .sidebar-ink .nav-item-active svg { color: #2f33b8; }
+html:not(.dark) .sidebar-ink .nav-item-active .nav-dot { background: #454ade; }
+html:not(.dark) .sidebar-ink .nav-section { color: #6a607b; }
+html.dark .sidebar-ink .nav-section { color: rgba(236, 232, 248, 0.6); }
+html:not(.dark) .sidebar-ink .sidebar-admin-logout { color: #942438; }
+html:not(.dark) .sidebar-ink .sidebar-admin-logout:hover { background: #f9e8ec; }
+.sidebar-ink button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
 /* Paper top bar */
 .topbar-paper {
   background: var(--color-bg-panel);

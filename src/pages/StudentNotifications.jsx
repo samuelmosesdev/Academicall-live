@@ -1,3 +1,4 @@
+import { canonicalStudentPath } from "../lib/programmeRoute";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, Megaphone, CheckCheck } from "lucide-react";
@@ -41,8 +42,8 @@ export default function StudentNotifications() {
     }
     // House posts, mentions and news carry their own destination.
     const link = item.data?.link || item.link;
-    if (link && link.startsWith("/")) navigate(link);
-    else navigate(profile?.role === "aspirant" ? "/house" : "/department");
+    if (link && link.startsWith("/")) navigate(canonicalStudentPath(link));
+    else navigate(profile?.role === "aspirant" ? "/house" : "/programme");
   }
 
   async function handleArchive(item, toArchive = true) {

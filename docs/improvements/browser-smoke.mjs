@@ -91,7 +91,7 @@ export default async function smoke(page, outputDir = 'docs/improvements/evidenc
   const saved = writes.find(w => w.path === '/aspirant/me');
   check(saved?.body.firstChoice.programId === 'cs-program', 'Selected programme ID must be submitted');
 
-  role = 'user'; await page.goto(base+'/department');
+  role = 'user'; await page.goto(base+'/programme');
   const open = page.getByRole('link', { name: 'Open document', exact: true }); await open.waitFor();
   check(await open.getAttribute('href') === '/reading-hub/doc/fixture-pdf', 'Programme must link to reader');
   check(await open.getAttribute('target') === null, 'Reader link must stay in same tab');

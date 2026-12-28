@@ -510,7 +510,7 @@ export default function StudentDepartment() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="programme-page">
       <ProgrammeChat
         title={hubTitle}
         subtitle={hubSubtitleParts.length ? hubSubtitleParts.join(" · ") : "Your programme and level"}

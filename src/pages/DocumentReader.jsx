@@ -260,7 +260,7 @@ export default function DocumentReader() {
   const currentQ = quiz?.questions?.[quiz.index];
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-bg-app md:static md:z-auto md:h-[calc(100vh-2rem)] md:overflow-hidden md:rounded-2xl md:border md:border-border-light">
+    <div className="mobile-reader-frame fixed inset-0 z-40 flex flex-col bg-bg-app md:static md:z-auto md:h-[calc(100vh-2rem)] md:overflow-hidden md:rounded-2xl md:border md:border-border-light">
       {/* Top bar */}
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border-light bg-card-light/95 px-3 py-2.5 backdrop-blur sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
