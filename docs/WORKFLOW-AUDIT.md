@@ -48,3 +48,17 @@ Branch: `comma/8162840576` in both repositories. This is an audit of the current
 Results and release identifiers are recorded below after checks complete. Live config changes are limited to restoring Practice, with an audit event. Browser mutation checks use a disposable local database; production content is not deleted or edited.
 
 Local validation before deployment: frontend and deployment-source TypeScript builds pass; root 15 and Pages 3 checks pass; API workflow regressions 15 pass; smoke/realtime 11 pass, Redis skipped (not configured). Browser checks covered both document management surfaces, course-rep confirmed deletion, Activity redirect, Practice session start, forced question-load failure/retry and timetable free/premium policy transitions. Existing bundle-size warnings remain.
+
+## Production result
+
+- API code `0cdbe18`, Render release `dep-dcqh3orncjis739c7550` is live at `https://academicall-api-1.onrender.com/api/v1`.
+- Frontend code `3f72860` (main cleanup `c8b37f3`), Pages release `59ddb587` is live at `https://academicall.site`. Chromium confirms `/assets/index-yRUSBVly.js`, matching the credential-configured production build.
+- Practice was restored through a narrow audited configuration update; `practice.start` remains free. The 60-question bank loads with 200; the navigation is visible, two existing course sets can be opened and a real live question session starts without submitting an attempt.
+- The real account's default programme filter did not match the existing bank's department labels. Added a one-click “View all available sets” action for eligible accounts and honest empty-state guidance; free-plan programme restrictions remain. No bank metadata was relabelled or scope widened.
+- Live health, policies, documents, timetable and generated-quiz reads return 200. Retired material approval endpoints and CGPA reads return 404. The course-rep/student-side account receives 403 from the real `/users` staff endpoint (the unregistered `/admin/users` path is not a permissions test).
+- Live read-only database recheck confirms the default-only migration completed, Practice is on, all 24 document counts/states are unchanged, and the stored general test/six attempts remain intact.
+- Desktop/mobile real-account Practice checks pass with no page exceptions; mobile has no horizontal overflow. Expected 403/404 probes are separate from normal page loading.
+- Admin and rep mutation workflows were tested with the real local API/PostgreSQL fixture, including direct deletion/recovery and policy changes. Production content mutations were deliberately avoided. A fresh production admin MFA session was not opened in this pass; authenticated live UI verification used the provided student-side course-rep account.
+- Validation totals: 44 automated checks passed (15 root, 3 Pages, 15 API workflow, 11 smoke/realtime); one Redis check skipped. Frontend, API and Pages worker builds pass. Existing bundle-size warnings remain.
+
+Evidence attached to the task: `audit-admin-documents-local.png`, `audit-practice-final-live.png`, `audit-practice-session-live.png`, `audit-practice-mobile-live.png`.

@@ -1,3 +1,5 @@
+Latest follow-up: [30 December workflow audit](./WORKFLOW-AUDIT.md).
+
 # Live QA and cleanup — 30 December 2026
 
 ## Build and accounts

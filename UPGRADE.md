@@ -1,3 +1,5 @@
+Latest follow-up: [30 December workflow audit](docs/WORKFLOW-AUDIT.md).
+
 # Academicall product upgrade
 
 Task branch: `comma/8162840576`. This is source delivery for review; no production
