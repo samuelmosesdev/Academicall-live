@@ -12,8 +12,6 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useCbtData } from "../hooks/useCbtData";
 import { FACULTIES } from "../data/facultyData";
-import { doc, updateDoc, increment, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase/config";
 import { Link, useSearchParams } from "react-router-dom";
 import { FREE_LIMITS, isPro } from "../lib/subscription";
 import { usersApi, quizzesApi } from "../lib/api";
@@ -38,7 +36,7 @@ const fieldClass =
 
 export default function StudentPractice() {
   const { user, profile, authMode, refreshProfile } = useAuth();
-  const { practiceSets, questions, loading } = useCbtData({ withQuestions: true });
+  const { practiceSets, questions, loading, error: practiceError, retry: retryPractice } = useCbtData({ withQuestions: true });
   const { programsForFaculty } = useAcademicCatalog();
 
   // Filters
@@ -196,11 +194,6 @@ export default function StudentPractice() {
           });
           await refreshProfile();
           window.dispatchEvent(new Event("student-activity-updated"));
-        } else {
-          await updateDoc(doc(db, "users", user.uid), {
-            questionsPracticedCount: increment(sessionQuestions.length),
-            lastPracticeAt: serverTimestamp(),
-          });
         }
       } catch {
         // non-critical
@@ -496,7 +489,9 @@ export default function StudentPractice() {
         </div>
       )}
 
-      {!loading && filteredSets.length === 0 && (
+      {practiceError && <p role="alert" className="rounded-xl border border-red-200 bg-card-light p-4 text-sm text-red-700">{practiceError} <button type="button" className="underline" onClick={retryPractice}>Retry practice</button></p>}
+
+      {!loading && !practiceError && filteredSets.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border-light bg-card-light p-10 text-center">
           <ClipboardCheck size={32} className="mx-auto mb-3 text-ink-muted" />
           <p className="text-sm font-medium text-ink">

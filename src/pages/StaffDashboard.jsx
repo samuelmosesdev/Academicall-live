@@ -39,7 +39,7 @@ export default function StaffDashboard() {
       icon: FileText,
       to: "/staff/documents",
       hint: "Upload reading materials",
-      cap: ["documents.review", "documents.manage"],
+      cap: ["documents.manage"],
     },
     {
       label: "Courses",

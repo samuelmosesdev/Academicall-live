@@ -20,7 +20,7 @@ const IMG = {
 };
 
 const FAQ = [
-  ["Is Academicall free for students?", "Yes. Reading materials, your department feed, class schedules and practice tests are free. Pro adds the full timetable and unlimited AI quizzes."],
+  ["Is Academicall free for students?", "Yes. Start with free study tools; optional plans add extra practice capacity and private uploads."],
   ["Who becomes a course rep?", "Any student can apply from their profile. A staff member reviews the application and the admin approves it, so only real reps can post to a department."],
   ["Does it work on my phone?", "Yes. Academicall works in any mobile browser. The native Android package is not available for download from this site yet."],
   ["Which schools can use it?", "We started with the University of Abuja. Other Nigerian universities can be added department by department."],

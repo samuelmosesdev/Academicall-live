@@ -19,7 +19,6 @@ export const filesApi = {
   summary: () => api("/files/summary"),
   materials: (params) => api(`/files/materials${qs(params)}`),
   restoreMaterial: (id) => api(`/files/materials/${id}/restore`, { method: "POST" }),
-  setMaterialStatus: (id, status) => api(`/files/materials/${id}/status`, { method: "POST", body: { status } }),
   removeMaterial: (id) => api(`/files/materials/${id}`, { method: "DELETE" }),
   groupFiles: (params) => api(`/files/group${qs(params)}`),
   restoreGroupFile: (id) => api(`/files/group/${id}/restore`, { method: "POST" }),

@@ -22,10 +22,7 @@ const fieldClass =
 
 export default function AdminDocuments() {
   const { authMode, profile } = useAuth();
-  const canReview = can(profile, "documents.review");
   const canManage = can(profile, "documents.manage");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [reviewBusy, setReviewBusy] = useState(null);
   const { documents, loading, error: loadError, retry } = useAdminDocuments();
   const { courses } = useCbtData();
   const [search, setSearch] = useState("");
@@ -74,14 +71,14 @@ export default function AdminDocuments() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const scoped = documents.filter((d) => !statusFilter || d.status === statusFilter);
+    const scoped = documents;
     if (!q) return scoped;
     return scoped.filter((d) =>
       [d.title, d.courseCode, d.courseTitle, d.faculty, d.department, d.level]
         .filter(Boolean)
         .some((f) => f.toLowerCase().includes(q))
     );
-  }, [documents, search, statusFilter]);
+  }, [documents, search]);
 
   // Group list by course for display
   const grouped = useMemo(() => {
@@ -133,6 +130,7 @@ export default function AdminDocuments() {
         fileName: file.name,
         fileSize: file.size,
       });
+      await retry();
       setTitle("");
       setTags([]);
       setDescription("");
@@ -159,17 +157,6 @@ export default function AdminDocuments() {
     } catch (err) {
       appAlert(err.message || "Delete failed.");
     }
-  }
-
-  async function handleApproval(id, status) {
-    if (reviewBusy) return;
-    setReviewBusy(id);
-    try {
-      await documentsApi.approve(id, { status });
-      await retry?.();
-    } catch (err) {
-      appAlert(err.message || `Could not ${status} document.`);
-    } finally { setReviewBusy(null); }
   }
 
   return (
@@ -282,7 +269,7 @@ export default function AdminDocuments() {
           {aiSettings.aiAssistEnabled && (
             <div className="space-y-2 rounded-lg border border-accent/30 bg-accent-soft/40 p-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-accent">
-                <FileScan size={13} /> AI assist
+                <FileScan size={13} /> File suggestions
               </div>
               <p className="text-xs text-text-muted">
                 Title auto-fills from the PDF name. Tags follow the selected course. Edit before upload.
@@ -316,7 +303,7 @@ export default function AdminDocuments() {
                 }}
                 className="text-xs font-medium text-accent hover:underline"
               >
-                Re-run AI suggestions
+                Refresh suggestions
               </button>
             </div>
           )}
@@ -374,11 +361,6 @@ export default function AdminDocuments() {
         />
       </div>
 
-      <label className="flex items-center gap-3 text-sm text-text-primary">Review status
-        <select aria-label="Review status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={fieldClass}>
-          <option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
-        </select>
-      </label>
       {loadError && <p role="alert" className="text-status-danger">{loadError} <button type="button" onClick={() => retry().catch(() => {})} className="underline">Retry loading documents</button></p>}
       {loading && (
         <div className="text-center text-sm text-text-muted">Loading…</div>
@@ -387,7 +369,7 @@ export default function AdminDocuments() {
       {!loading && grouped.length === 0 && (
         <div className="rounded-xl border border-border-subtle bg-bg-panel px-4 py-8 text-center text-sm text-text-muted">
           <FileText size={28} className="mx-auto mb-2 opacity-50" />
-          No documents match. Change the search or review status filter.
+          No documents match. Try another search.
         </div>
       )}
 
@@ -430,11 +412,7 @@ export default function AdminDocuments() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold capitalize text-text-secondary">{d.status || "Unknown status"}</span>
-                    {canReview && <>
-                      {d.status !== "approved" && <button type="button" disabled={!!reviewBusy} onClick={() => handleApproval(d.id, "approved")} className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50">{reviewBusy === d.id ? "Saving…" : "Approve"}</button>}
-                      {d.status !== "rejected" && <button type="button" disabled={!!reviewBusy} onClick={() => handleApproval(d.id, "rejected")} className="rounded-lg border border-status-danger px-2.5 py-1 text-xs font-semibold text-status-danger disabled:opacity-50">{reviewBusy === d.id ? "Saving…" : "Reject"}</button>}
-                    </>}
+                    <span className="text-xs font-semibold capitalize text-text-secondary">{d.status === "approved" ? "Published" : "Legacy withheld"}</span>
                     <a
                       href={d.fileUrl}
                       target="_blank"

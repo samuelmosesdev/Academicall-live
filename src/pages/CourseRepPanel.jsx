@@ -259,14 +259,14 @@ export default function CourseRepPanel() {
     return () => { alive = false; };
   }, [authMode, user?.uid, materialsAttempt]);
 
-  async function requestMaterialDelete(document) {
-    const reason = (await appPrompt(`Why should "${document.title}" be removed?`, { required: true }))?.trim();
-    if (!reason) return;
+  async function deleteMaterial(document) {
+    if (!(await appConfirm(`Remove "${document.title}" from your programme materials?`, { confirmLabel: "Delete", tone: "danger" }))) return;
     try {
-      await documentsApi.requestDelete(document.id, reason);
-      setMsg("Delete request sent to staff for approval.");
+      await documentsApi.remove(document.id);
+      setRepMaterials((items) => items.filter((item) => item.id !== document.id));
+      setMsg("Material removed.");
     } catch (error) {
-      setErr(error.message || "Could not request material deletion.");
+      setErr(error.message || "Could not delete material.");
     }
   }
 
@@ -478,7 +478,6 @@ export default function CourseRepPanel() {
         programId: profile?.courseRepMeta?.programId || profile?.programId || null,
         level: course?.level || level || null,
         source: "courseRep",
-        status: "approved",
       });
 
       if (published) setRepMaterials((items) => [{ ...published, course }, ...items.filter((item) => item.id !== published.id)]);
@@ -715,7 +714,7 @@ export default function CourseRepPanel() {
           {repMaterials.map((document) => (
             <div key={document.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-light bg-surface-light px-3 py-2">
               <div><p className="text-sm font-medium text-ink">{document.title}</p><p className="text-xs text-ink-muted">{document.course?.code || "Unassigned"} · {document.status === "approved" ? "Published" : document.status || "Published"}</p></div>
-              <button type="button" onClick={() => requestMaterialDelete(document)} className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600">Request delete</button>
+              <button type="button" onClick={() => deleteMaterial(document)} className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600">Delete</button>
             </div>
           ))}
         </section>

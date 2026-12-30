@@ -1,5 +1,5 @@
 import { useFeatures } from "../lib/features";
-import { Crown, Lock } from "lucide-react";
+import { Crown } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { userNavigation, navigationActive } from "../lib/userNavigation";
 import { useAuth } from "../context/AuthContext";
@@ -33,9 +33,8 @@ export default function UserSidebar({ onNavigate }) {
       <nav className="flex-1">
         {userNavigation(profile,isOn).map((item) => {
           if (item.section) return <p key={item.section} className="nav-section">{item.section}</p>;
-          const { label, icon: Icon, to, proOnly, badgeKey } = item;
+          const { label, icon: Icon, to, badgeKey } = item;
           const isActive = navigationActive(to, location.pathname);
-          const locked = proOnly && !pro;
           const badgeCount = badgeKey === "groups" ? groupUnread : badgeKey === "house" ? 0 : unread;
           const showBadge =
             badgeCount > 0 &&
@@ -57,13 +56,12 @@ export default function UserSidebar({ onNavigate }) {
                   {badgeCount > 9 ? "9+" : badgeCount}
                 </span>
               )}
-              {locked && <Lock size={13} className="opacity-50" />}
             </button>
           );
         })}
       </nav>
 
-      {!pro && !aspirant && (
+      {!pro && !aspirant && isOn("upgrade") && (
         <button
           type="button"
           onClick={() => go("/upgrade")}
@@ -73,8 +71,8 @@ export default function UserSidebar({ onNavigate }) {
             <span className="eyebrow text-midnight/60">Pro</span>
             <Crown size={16} />
           </div>
-          <p className="mt-3 text-[0.95rem] font-semibold leading-snug">Unlock your timetable</p>
-          <p className="mt-1 text-xs leading-relaxed text-midnight/65">Plus unlimited AI quizzes.</p>
+          <p className="mt-3 text-[0.95rem] font-semibold leading-snug">Explore Pro study tools</p>
+          <p className="mt-1 text-xs leading-relaxed text-midnight/65">Extra practice capacity and private uploads.</p>
         </button>
       )}
       <SidebarFooter onNavigate={onNavigate} />

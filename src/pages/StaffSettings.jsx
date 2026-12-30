@@ -17,7 +17,6 @@ export default function StaffSettings() {
   const [name, setName] = useState("");
   const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
-  const [prefs, setPrefs] = useState({ canImportAI: true, autoPublish: false });
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -28,15 +27,7 @@ export default function StaffSettings() {
     setName(profile.name || "");
     setFaculty(profile.faculty || "");
     setDepartment(profile.department || "");
-    setPrefs({
-      canImportAI: profile.canImportAI ?? true,
-      autoPublish: profile.autoPublish ?? false,
-    });
   }, [profile]);
-
-  function setPref(key, val) {
-    setPrefs((p) => ({ ...p, [key]: val }));
-  }
 
   async function save(e) {
     e?.preventDefault?.();
@@ -48,8 +39,6 @@ export default function StaffSettings() {
         name: name.trim(),
         faculty: faculty || null,
         department: department || null,
-        canImportAI: !!prefs.canImportAI,
-        autoPublish: !!prefs.autoPublish,
       });
       await refreshProfile();
       setMsg("Settings saved.");
@@ -108,18 +97,6 @@ export default function StaffSettings() {
               ))}
             </select>
           </div>
-        </div>
-
-        <h3 className="mt-6 mb-2 text-sm font-semibold text-text-primary">Staff preferences</h3>
-        <div className="space-y-3">
-          <label className="flex items-center gap-3">
-            <input type="checkbox" checked={!!prefs.canImportAI} onChange={(e) => setPref("canImportAI", e.target.checked)} />
-            <span className="text-sm text-text-primary">Allow AI course import</span>
-          </label>
-          <label className="flex items-center gap-3">
-            <input type="checkbox" checked={!!prefs.autoPublish} onChange={(e) => setPref("autoPublish", e.target.checked)} />
-            <span className="text-sm text-text-primary">Auto-publish uploaded documents</span>
-          </label>
         </div>
 
         <h3 className="mt-6 mb-2 text-sm font-semibold text-text-primary">Display size</h3>

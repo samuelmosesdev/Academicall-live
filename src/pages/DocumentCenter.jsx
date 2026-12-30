@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  FileText, Image as ImageIcon, Film, Search, RotateCcw, Trash2, ExternalLink, Check, X, Lock, Unlock,
+  FileText, Image as ImageIcon, Film, Search, RotateCcw, Trash2, ExternalLink, Lock, Unlock,
   FolderLock, Users, ArchiveRestore, ShieldAlert, Eye, ChevronLeft,
 } from "lucide-react";
 import { PageHeader, LoadingState, ErrorState, EmptyState } from "../components/ui";
@@ -10,7 +10,6 @@ import { useAuth } from "../context/AuthContext";
 import { can } from "../lib/roles";
 import { appConfirm, appPrompt, notify } from "../lib/dialogs";
 
-const STATUS_TONE = { approved: "is-aqua", pending: "is-lemon", rejected: "is-danger" };
 
 function KindIcon({ kind, mime }) {
   if (kind === "image" || (mime || "").startsWith("image/")) return <ImageIcon size={18} />;
@@ -45,31 +44,24 @@ function useDebounced(value, ms = 250) {
 function Materials({ base, profile }) {
   const [q, setQ] = useState("");
   const [state, setState] = useState("active");
-  const [status, setStatus] = useState("");
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const dq = useDebounced(q);
   const load = useCallback(() => {
     setError("");
-    filesApi.materials({ q: dq, state, status, limit: 120 }).then((r) => setRows(r.materials)).catch((e) => setError(e.message));
-  }, [dq, state, status]);
+    filesApi.materials({ q: dq, state, limit: 120 }).then((r) => setRows(r.materials)).catch((e) => setError(e.message));
+  }, [dq, state]);
   useEffect(() => { setRows(null); load(); }, [load]);
 
   const act = async (fn, okMsg) => {
     try { await fn(); notify.success(okMsg); load(); } catch (e) { notify.error(e.message || "That didn't work"); }
   };
-  const review = can(profile, "documents.review");
   const manage = can(profile, "documents.manage");
   const admin = profile?.role === "admin";
 
   return (
     <div className="space-y-4">
       <Toolbar q={q} setQ={setQ} state={state} setState={setState} placeholder="Title, course code, uploader or student ID">
-        {state === "active" && (
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="acx-input !w-auto">
-            <option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
-          </select>
-        )}
       </Toolbar>
       {error && <ErrorState message={error} onRetry={load} />}
       {!rows && !error && <LoadingState message="Loading materials…" />}
@@ -89,11 +81,9 @@ function Materials({ base, profile }) {
                   {" · "}{state === "deleted" ? <>deleted {timeAgo(d.deletedAt)} by {d.deletedBy}</> : <>uploaded {timeAgo(d.createdAt)}{d.openCount ? ` · opened ${d.openCount}×` : ""}</>}
                 </p>
               </div>
-              <span className={`acx-chip-sm ${STATUS_TONE[d.status] || ""}`}>{d.status}</span>
+              {d.status !== "approved" && <span className="acx-chip-sm">Legacy withheld</span>}
               <div className="acx-row-actions">
                 {d.fileUrl && <a href={d.fileUrl} target="_blank" rel="noreferrer" className="acx-icon-btn" title="Open"><ExternalLink size={15} /></a>}
-                {state === "active" && review && d.status !== "approved" && <button type="button" className="acx-icon-btn is-good" title="Approve" onClick={() => act(() => filesApi.setMaterialStatus(d.id, "approved"), "Approved")}><Check size={15} /></button>}
-                {state === "active" && review && d.status === "pending" && <button type="button" className="acx-icon-btn" title="Reject" onClick={() => act(() => filesApi.setMaterialStatus(d.id, "rejected"), "Rejected")}><X size={15} /></button>}
                 {state === "active" && manage && <button type="button" className="acx-icon-btn is-danger" title="Delete" onClick={async () => { if (await appConfirm(`Delete “${d.title}”? Students stop seeing it. You can restore it from Deleted.`, { confirmLabel: "Delete", tone: "danger" })) act(() => filesApi.removeMaterial(d.id), "Moved to Deleted"); }}><Trash2 size={15} /></button>}
                 {state === "deleted" && manage && <button type="button" className="acx-btn !py-1.5 !text-xs" onClick={() => act(() => filesApi.restoreMaterial(d.id), "Restored")}><RotateCcw size={13} /> Restore</button>}
                 {state === "deleted" && admin && <button type="button" className="acx-icon-btn is-danger" title="Delete forever" onClick={async () => { if (await appConfirm(`Delete “${d.title}” forever? This can't be undone.`, { confirmLabel: "Delete forever", tone: "danger" })) act(() => filesApi.removeMaterial(d.id), "Deleted forever"); }}><Trash2 size={15} /></button>}
@@ -283,7 +273,7 @@ export default function DocumentCenter() {
       <PageHeader title="Document Center" description="Every upload on Academicall in one place. Find what a student lost, restore what was deleted, and keep materials tidy." />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="acx-stat"><p className="acx-stat-n">{sum ? sum.materials.active : "—"}</p><p className="acx-stat-l">Materials live</p><p className="acx-stat-h">{sum ? `${sum.materials.pending} waiting for review` : " "}</p></div>
+        <div className="acx-stat"><p className="acx-stat-n">{sum ? sum.materials.active : "—"}</p><p className="acx-stat-l">Materials live</p><p className="acx-stat-h">Published and personal uploads</p></div>
         <div className="acx-stat"><p className="acx-stat-n">{sum ? sum.groupFiles.active : "—"}</p><p className="acx-stat-l">Group files</p><p className="acx-stat-h">Shared in study groups</p></div>
         <div className="acx-stat is-lemon"><p className="acx-stat-n">{sum ? sum.materials.deleted + sum.groupFiles.deleted : "—"}</p><p className="acx-stat-l">Deleted, restorable</p><p className="acx-stat-h">Materials and group files</p></div>
         {sum?.vault ? (

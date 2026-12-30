@@ -39,7 +39,7 @@ const NAV_ITEMS = [
   { label: "Practice/CBT", icon: ClipboardCheck, to: "/practice" },
   { label: "Reading Hub", icon: BookOpenText, to: "/reading-hub" },
   { label: "Reference", icon: BookMarked, to: "/reference" },
-  { label: "Timetable", icon: Calendar, to: "/timetable", proOnly: true },
+  { label: "Timetable", icon: Calendar, to: "/timetable" },
   { section: "Course rep", courseRepOnly: true },
   { label: "Course Rep", icon: CalendarPlus, to: "/course-rep", courseRepOnly: true },
   { section: "Account" },

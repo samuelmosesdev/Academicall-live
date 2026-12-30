@@ -40,7 +40,7 @@ const NAV_ITEMS = [
   { label: "Dashboard board", icon: GalleryHorizontalEnd, to: "/staff/board", caps: ["board.manage"] },
   { label: "Feed & Posts", icon: Megaphone, to: "/staff/announcements", caps: ["announcements.publish"] },
   { label: "Dept Feeds", icon: Megaphone, to: "/staff/feeds" },
-  { label: "Documents", icon: FileText, to: "/staff/documents", caps: ["documents.review", "documents.manage"] },
+  { label: "Documents", icon: FileText, to: "/staff/documents", caps: ["documents.manage"] },
   { label: "Document Center", icon: FolderArchive, to: "/staff/files", caps: ["files.center"] },
   { label: "Academics", icon: GraduationCap, to: "/staff/academics", caps: ["academics.manage"] },
   { label: "Courses", icon: BookOpen, to: "/staff/courses", caps: ["courses.manage"] },

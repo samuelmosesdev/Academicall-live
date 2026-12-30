@@ -147,8 +147,8 @@ export function nextOnboardingPath(profile) {
 /**
  * ProtectedRoute-style check.
  * requiredRole: single role or array. Special:
- *  - "staff" => admin | alpha | staffMember
- *  - "approver" => admin | alpha
+ *  - "staff" => admin | manager | support | editor
+ *  - "approver" => admin | manager
  *  - "user" => student side including courseRep
  */
 export function matchesRequiredRole(profile, requiredRole) {

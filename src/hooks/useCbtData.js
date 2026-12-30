@@ -1,153 +1,55 @@
 import { useEffect, useMemo, useState } from "react";
-import { collection, getDocs, limit, query } from "firebase/firestore";
-import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
-import { coursesApi } from "../lib/api";
-import { questionsApi } from "../lib/api";
+import { coursesApi, questionsApi } from "../lib/api";
 
-/**
- * Live CBT data.
- *
- * Firestore collections:
- *  - courses          { title, code, faculty, department, level, semester, description, thumbnailUrl, createdAt }
- *  - cbtQuestions     {
- *                       courseCode, courseTitle, topic, faculty, department, level,
- *                       questionText, options: string[4], correctIndex: 0-3,
- *                       explanation?, difficulty: "easy"|"medium"|"hard", createdAt
- *                     }
- *
- * COST NOTES — this hook is imported by nine pages, so its defaults matter:
- *
- *  1. `courses` are loaded through the API and shared between mounted consumers.
- *  2. `cbtQuestions` is opt-in (`{ withQuestions: true }`) and is fetched once
- *     per session with getDocs, not streamed. It used to be an unbounded live
- *     listener that every page paid for — including the five that only ever read
- *     `courses`. On a 2,000-question bank that was 2,000 reads per page view.
- *
- * Pass `withQuestions: true` only if you read `questions` or `practiceSets`.
- */
-
-const QUESTIONS_LIMIT = 5000;
-let apiCoursesState = { data: [], loading: true };
-const apiCoursesSubscribers = new Set();
-
-async function loadApiCourses() {
-  const { courses: apiCourses = [] } = await coursesApi.list();
-  const list = [...apiCourses].sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
-  apiCoursesState = { data: list, loading: false };
-  apiCoursesSubscribers.forEach((subscriber) => subscriber(apiCoursesState));
+// Shared refreshes keep imports, the builder and mounted practice lists in sync.
+const courseSubscribers = new Set();
+const questionSubscribers = new Set();
+export async function refreshCbtCourses() {
+  const { courses = [] } = await coursesApi.list();
+  const list = [...courses].sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+  courseSubscribers.forEach((fn) => fn(list));
   return list;
 }
-
-export function refreshCbtCourses() {
-  return loadApiCourses();
-}
-// ---------- session-cached `cbtQuestions` ----------
-
-let questionsCache = null;
-let questionsInflight = null;
-const questionsSubscribers = new Set();
-
-function loadQuestions() {
-  if (questionsCache) return Promise.resolve(questionsCache);
-  if (questionsInflight) return questionsInflight;
-
-  questionsInflight = getDocs(
-    query(collection(db, "cbtQuestions"), limit(QUESTIONS_LIMIT))
-  )
-    .then((snap) => {
-      questionsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      questionsSubscribers.forEach((fn) => fn(questionsCache));
-      return questionsCache;
-    })
-    .catch(() => [])
-    .finally(() => {
-      questionsInflight = null;
-    });
-
-  return questionsInflight;
+export async function refreshCbtQuestions() {
+  const { questions = [] } = await questionsApi.list();
+  questionSubscribers.forEach((fn) => fn(questions));
+  return questions;
 }
 
-/**
- * Re-read the question bank and push it to every mounted consumer.
- *
- * The bank is cached per session rather than streamed, so anything that writes
- * to `cbtQuestions` must call this afterwards or the UI will show stale data.
- * Callers: AdminCbtBuilder, ImportQuestionsModal, AiGenerateQuestionsModal,
- * AiGenerateFromDocumentModal.
- */
-export function refreshCbtQuestions(authMode) {
-  const mode = authMode || (localStorage.getItem("academicall_token") ? "api" : "firebase");
-  if (mode === "api") {
-    return questionsApi.list().then(({ questions: list = [] }) => {
-      questionsCache = list;
-      questionsSubscribers.forEach((fn) => fn(list));
-      return list;
-    });
-  }
-  questionsCache = null;
-  return loadQuestions();
-}
-
+/** API-only learning data. Questions are opt-in; failed loads remain retryable. */
 export function useCbtData({ withQuestions = false } = {}) {
-  const { authMode } = useAuth();
-  const [courses, setCourses] = useState(apiCoursesState.data);
-  const [coursesLoading, setCoursesLoading] = useState(apiCoursesState.loading);
-  const [questions, setQuestions] = useState(questionsCache || []);
-  const [questionsLoading, setQuestionsLoading] = useState(withQuestions && !questionsCache);
+  const { authMode, user } = useAuth();
+  const [courses, setCourses] = useState([]);
+  const [questions, setQuestions] = useState([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
+  const [questionsLoading, setQuestionsLoading] = useState(withQuestions);
+  const [coursesError, setCoursesError] = useState("");
+  const [questionsError, setQuestionsError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (authMode === "api") {
-      let alive = true;
-      const onCourses = (state) => {
-        if (!alive) return;
-        setCourses(state.data);
-        setCoursesLoading(state.loading);
-      };
-      apiCoursesSubscribers.add(onCourses);
-      onCourses(apiCoursesState);
-      loadApiCourses().catch(() => alive && onCourses({ data: [], loading: false }));
-      return () => { alive = false; apiCoursesSubscribers.delete(onCourses); };
-    }
-
-    setCourses([]);
-    setCoursesLoading(false);
-    return undefined;
-  }, [authMode]);
-
-  useEffect(() => {
-    if (!withQuestions || authMode !== "api") { setQuestions([]); setQuestionsLoading(false); return; }
+    if (authMode !== "api") { setCourses([]); setCoursesLoading(false); return; }
     let alive = true;
+    const receive = (list) => { if (alive) setCourses(list); };
+    courseSubscribers.add(receive);
+    setCoursesLoading(true); setCoursesError("");
+    refreshCbtCourses().catch((error) => { if (alive) setCoursesError(error.message || "Could not load courses."); })
+      .finally(() => { if (alive) setCoursesLoading(false); });
+    return () => { alive = false; courseSubscribers.delete(receive); };
+  }, [authMode, user?.uid, attempt]);
+
+  useEffect(() => {
+    setQuestions([]); setQuestionsError("");
+    if (!withQuestions || authMode !== "api") { setQuestionsLoading(false); return; }
+    let alive = true;
+    const receive = (list) => { if (alive) setQuestions(list); };
+    questionSubscribers.add(receive);
     setQuestionsLoading(true);
-    questionsApi.list().then(({ questions: list = [] }) => {
-      if (!alive) return;
-      setQuestions(list);
-      questionsCache = list;
-      setQuestionsLoading(false);
-    }).catch(() => alive && setQuestionsLoading(false));
-    return () => { alive = false; };
-  }, [authMode, withQuestions]);
-
-  useEffect(() => {
-    if (!withQuestions || authMode === "api") return;
-    let alive = true;
-    const onChange = (list) => {
-      if (alive) setQuestions(list);
-    };
-    questionsSubscribers.add(onChange);
-
-    setQuestionsLoading(!questionsCache);
-    loadQuestions().then((list) => {
-      if (!alive) return;
-      setQuestions(list);
-      setQuestionsLoading(false);
-    });
-
-    return () => {
-      alive = false;
-      questionsSubscribers.delete(onChange);
-    };
-  }, [withQuestions, authMode]);
+    refreshCbtQuestions().catch((error) => { if (alive) setQuestionsError(error.message || "Could not load practice questions."); })
+      .finally(() => { if (alive) setQuestionsLoading(false); });
+    return () => { alive = false; questionSubscribers.delete(receive); };
+  }, [authMode, user?.uid, withQuestions, attempt]);
 
   /** Unique course codes that actually have questions */
   const practiceSets = useMemo(() => {
@@ -201,5 +103,7 @@ export function useCbtData({ withQuestions = false } = {}) {
     questions,
     practiceSets,
     loading: coursesLoading || (withQuestions && questionsLoading),
+    error: coursesError || questionsError,
+    retry: () => setAttempt((value) => value + 1),
   };
 }

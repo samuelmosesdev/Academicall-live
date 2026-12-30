@@ -15,7 +15,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-import { isPro, planLabel, FREE_LIMITS } from "../lib/subscription";
+import { isPro, planLabel } from "../lib/subscription";
 import { usersApi, authApi } from "../lib/api";
 import { getAcademicScope } from "../lib/academicScope";
 
@@ -250,8 +250,8 @@ export default function StudentSettings() {
             <p className="text-sm font-semibold text-ink">Plan: {planLabel(profile)}</p>
             <p className="text-xs text-ink-muted">
               {pro
-                ? "Full access to practice, documents, and timetable."
-                : `Free limits: ${FREE_LIMITS.maxCourses} courses, ${FREE_LIMITS.practiceQuestions} Q practice, timetable locked.`}
+                ? "Your plan unlocks premium features while they are available."
+                : "Free features follow the current access settings. Open a feature to see any plan requirements."}
             </p>
           </div>
           <Link

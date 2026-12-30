@@ -10,7 +10,7 @@ import { Search, Check, X, FileEdit, Loader2, GraduationCap, Users } from "lucid
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
 import { logActivity } from "../lib/activityLog";
-import { coursesApi, documentsApi, notificationsApi, requestsApi } from "../lib/api";
+import { coursesApi, notificationsApi, requestsApi } from "../lib/api";
 
 const STATUS_TABS = [
   { id: "pending", label: "Pending" },
@@ -178,9 +178,6 @@ export default function AdminRequests() {
   async function reviewGeneric(req, decision) {
     setBusyId(req.id);
     try {
-      if (decision === "approved" && req.type === "document_delete" && req.meta?.documentId) {
-        await documentsApi.remove(req.meta.documentId);
-      }
       if (decision === "approved" && req.type === "course_bulk" && req.payload?.courses) {
         for (const row of req.payload.courses) {
           await coursesApi.create({
@@ -200,13 +197,6 @@ export default function AdminRequests() {
           source: "courseRep",
         });
       }
-      if (decision === "approved" && req.type === "material" && req.payload?.documentDraft) {
-        await documentsApi.create({
-          ...req.payload.documentDraft,
-          source: req.payload.documentDraft.source || "courseRep",
-        });
-      }
-
       if (authMode === "api") {
         await requestsApi.update(req.id, {
           status: decision,
@@ -344,7 +334,8 @@ export default function AdminRequests() {
 
       <div className="space-y-3">
         {filtered.map((r) => {
-          const pending = (r.status || "pending") === "pending";
+          const retired = ["material", "document_delete"].includes(r.type);
+          const pending = !retired && (r.status || "pending") === "pending";
           const isProfile = r._source === "profile";
           const draft = r.payload?.courseDraft;
           return (
@@ -354,7 +345,7 @@ export default function AdminRequests() {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded bg-accent-soft px-1.5 py-0.5 text-xs font-bold uppercase text-accent">
-                  {isProfile ? "profile" : r.type || "request"}
+                  {retired ? "Historical material request" : isProfile ? "profile" : r.type || "request"}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${

@@ -5,7 +5,7 @@ import { ROLE_LABELS, hasTag } from "../../lib/roles";
 
 const SHORTCUTS = [
   { cap: "users.view", to: "/staff/users", label: "Users" },
-  { cap: "documents.review", to: "/staff/documents", label: "Review materials" },
+  { cap: "documents.manage", to: "/staff/documents", label: "Manage materials" },
   { cap: "files.center", to: "/staff/files", label: "Document Center" },
   { cap: "requests.review", to: "/staff/requests", label: "Requests" },
   { cap: "payments.review", to: "/staff/payments", label: "Payments" },

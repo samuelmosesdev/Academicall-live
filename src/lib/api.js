@@ -122,10 +122,7 @@ export const documentsApi = {
   create: (body) => api("/documents", { method: "POST", body }),
   update: (id, body) => api(`/documents/${id}`, { method: "PATCH", body }),
   react: (id, type) => api(`/documents/${id}/reactions`, { method: "POST", body: { type } }),
-  approve: (id, body = { status: "approved" }) =>
-    api(`/documents/${id}/approve`, { method: "POST", body }),
   remove: (id) => api(`/documents/${id}`, { method: "DELETE" }),
-  requestDelete: (id, reason) => api(`/documents/${id}/delete-request`, { method: "POST", body: { reason } }),
 };
 
 export const announcementsApi = {

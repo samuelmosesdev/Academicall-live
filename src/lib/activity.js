@@ -3,8 +3,6 @@
  * Safe to call multiple times; uses localStorage to avoid double-counting
  * the same day / same document open in one session.
  */
-import { doc, updateDoc, increment, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase/config";
 import { usersApi } from "./api";
 
 function todayKey() {
@@ -50,12 +48,6 @@ export async function recordDailyActivity(user, profile) {
       window.dispatchEvent(new Event("student-activity-updated"));
       return;
     }
-    await updateDoc(doc(db, "users", user.uid), {
-      lastActiveDate: today,
-      studyStreakDays: nextStreak,
-      lastActiveAt: serverTimestamp(),
-    });
-    localStorage.setItem(storageKey, today);
   } catch (e) {
     console.warn("recordDailyActivity:", e?.message || e);
   }
@@ -80,23 +72,9 @@ export async function recordMaterialOpen(user, docId, profile = null) {
       window.dispatchEvent(new Event("student-activity-updated"));
       return;
     }
-    await updateDoc(doc(db, "users", user.uid), {
-      materialsOpenedCount: increment(1),
-      lastActiveAt: serverTimestamp(),
-    });
   } catch (e) {
     console.warn("recordMaterialOpen user:", e?.message || e);
   }
 
-  // Best-effort: also bump document openCount (rules must allow it)
-  try {
-    if (docId && docId !== "external") {
-      await updateDoc(doc(db, "documents", docId), {
-        openCount: increment(1),
-      });
-    }
-  } catch {
-    /* ignore — rules or missing doc */
-  }
 
 }

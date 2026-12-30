@@ -11,7 +11,6 @@ import {
   where,
 } from "firebase/firestore";
 import {
-  Lock,
   Clock,
   Plus,
   Trash2,
@@ -25,8 +24,6 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useCbtData } from "../hooks/useCbtData";
 import { useMyCourses } from "../hooks/useMyCourses";
-import { isPro } from "../lib/subscription";
-import SubscribeGateModal from "../components/SubscribeGateModal";
 import { db } from "../firebase/config";
 import { classEventsApi, timetableApi } from "../lib/api";
 import { appAlert, appConfirm } from "../lib/dialogs";
@@ -99,45 +96,6 @@ function googleCalendarUrl(ev, weekMonday) {
   )}/${fmt(end)}&details=${details}&location=${location}`;
 }
 
-function LockedTimetable({ onOpen }) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="relative w-full overflow-hidden rounded-2xl border border-border-light bg-card-light text-left"
-    >
-      <div className="pointer-events-none select-none blur-[2px] opacity-40">
-        <div className="grid grid-cols-6 gap-2 border-b border-border-light p-4 text-xs font-semibold text-ink-muted">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-            <div key={d}>{d}</div>
-          ))}
-        </div>
-        <div className="space-y-2 p-4">
-          {[1, 2, 3, 4].map((r) => (
-            <div key={r} className="grid grid-cols-6 gap-2">
-              {[1, 2, 3, 4, 5, 6].map((c) => (
-                <div key={c} className="h-14 rounded-lg bg-surface-light" />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/60 backdrop-blur-[2px]">
-        <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal/10 text-teal">
-          <Lock size={26} />
-        </span>
-        <p className="text-base font-semibold text-ink">Timetable is locked</p>
-        <p className="mt-1 max-w-xs text-center text-sm text-ink-muted">
-          Subscribe to Pro to schedule classes, set reminders, and push to Google Calendar.
-        </p>
-        <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-md">
-          <Lock size={14} /> Unlock with Pro
-        </span>
-      </div>
-    </button>
-  );
-}
-
 const emptyForm = {
   title: "",
   courseId: "",
@@ -151,9 +109,7 @@ const emptyForm = {
 
 export default function StudentTimetable() {
   const { user, profile, authMode } = useAuth();
-  const pro = isPro(profile) || profile?.role === "courseRep";
   const { courses } = useCbtData();
-  const [gateOpen, setGateOpen] = useState(!pro);
   const [weekAnchor, setWeekAnchor] = useState(() => startOfWeek(new Date()));
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -179,7 +135,7 @@ export default function StudentTimetable() {
 
   // Personal timetableEvents + Course Rep classEvents
   useEffect(() => {
-    if (!user || !pro) {
+    if (!user) {
       setLoading(false);
       return;
     }
@@ -281,7 +237,6 @@ export default function StudentTimetable() {
   }, [
     user,
     authMode,
-    pro,
     weekAnchor,
     profile,
     courses,
@@ -289,7 +244,7 @@ export default function StudentTimetable() {
 
   // Browser reminders for today's classes
   useEffect(() => {
-    if (!pro || notifPerm !== "granted" || !events.length) return undefined;
+    if (notifPerm !== "granted" || !events.length) return undefined;
     const timers = [];
     const now = new Date();
     const todayDow = now.getDay();
@@ -321,7 +276,7 @@ export default function StudentTimetable() {
       timers.push(t);
     });
     return () => timers.forEach(clearTimeout);
-  }, [events, notifPerm, pro]);
+  }, [events, notifPerm]);
 
   const weekDays = useMemo(() => {
     return Array.from({ length: 7 }, (_, i) => {
@@ -449,25 +404,6 @@ export default function StudentTimetable() {
     } catch (err) {
       appAlert(err.message);
     }
-  }
-
-  if (!pro) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-lg font-semibold text-ink">Timetable</h1>
-          <p className="text-sm text-ink-muted">
-            Schedule classes, reminders, and Google Calendar.
-          </p>
-        </div>
-        <LockedTimetable onOpen={() => setGateOpen(true)} />
-        <SubscribeGateModal
-          open={gateOpen}
-          onClose={() => setGateOpen(false)}
-          feature="Timetable"
-        />
-      </div>
-    );
   }
 
   return (

@@ -38,7 +38,6 @@ import StaffProfile from "./pages/StaffProfile";
 import AdminRequests from "./pages/AdminRequests";
 import AdminActivityLog from "./pages/AdminActivityLog";
 import AdminUserActivity from "./pages/AdminUserActivity";
-import AdminActivity from "./pages/AdminActivity";
 import AdminGovernance from "./pages/AdminGovernance";
 import AdminAcademics from "./pages/AdminAcademics";
 import AdminAcademicCatalog from "./pages/AdminAcademicCatalog";
@@ -205,7 +204,7 @@ export default function App() {
               <Route path="files" element={<DocumentCenter />} />
               <Route path="users/:userId" element={<AdminUserDetail />} />
               <Route path="users/:userId/activity" element={<AdminUserActivity />} />
-              <Route path="activity" element={<AdminActivity />} />
+              <Route path="activity" element={<Navigate to="/admin/activity-log" replace />} />
               <Route path="governance" element={<AdminGovernance />} />
               <Route path="governance/academic-catalog" element={<AdminAcademicCatalog />} />
               <Route path="audit-log" element={<AdminAuditLog />} />
@@ -243,7 +242,7 @@ export default function App() {
               <Route
                 path="documents"
                 element={
-                  <ProtectedRoute requiredRole="cap:documents.review|documents.manage">
+                  <ProtectedRoute requiredRole="cap:documents.manage">
                     <AdminDocuments />
                   </ProtectedRoute>
                 }

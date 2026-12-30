@@ -1,6 +1,6 @@
 import { useFeatures } from "../lib/features";
 import { Link } from "react-router-dom";
-import { Crown, Lock } from "lucide-react";
+import { Crown } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { isPro } from "../lib/subscription";
 import { destinationDescriptions, userNavigation } from "../lib/userNavigation";
@@ -19,8 +19,8 @@ export default function MoreNavigation() {
     <header><p className="eyebrow text-text-muted">Your Academicall</p><h1 className="text-2xl font-semibold text-text-primary">More</h1><p className="text-sm text-text-secondary">All your destinations, in one place.</p></header>
     {groups.filter((group) => group.items.length).map((group) => <section key={group.name} aria-label={group.name}>
       <h2>{group.name}</h2><div className="more-card-grid">
-        {group.items.map(({ to, label, icon: Icon, proOnly }) => <Link key={to} to={to} aria-label={label} className="more-destination-card">
-          <span className="more-card-icon"><Icon size={21} aria-hidden="true" /></span><span><strong>{label} {proOnly && !pro && <Lock size={12} aria-label="Pro feature" />}</strong><small>{destinationDescriptions[to]}</small></span>
+        {group.items.map(({ to, label, icon: Icon }) => <Link key={to} to={to} aria-label={label} className="more-destination-card">
+          <span className="more-card-icon"><Icon size={21} aria-hidden="true" /></span><span><strong>{label}</strong><small>{destinationDescriptions[to]}</small></span>
         </Link>)}
       </div>
     </section>)}

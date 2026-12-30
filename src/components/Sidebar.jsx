@@ -51,7 +51,6 @@ const NAV_ITEMS = [
  {label:'Feature access',icon:ShieldCheck,to:'/admin/feature-access'},
  {section:'Operations',label:'Requests',icon:ClipboardCheck,to:'/admin/requests'},
  {label:'Notifications',icon:Bell,to:'/admin/notifications'},
- {label:'Activity',icon:ScrollText,to:'/admin/activity'},
  {label:'Governance',icon:UserCog,to:'/admin/governance'},
  {label:'Audit Log',icon:ScrollText,to:'/admin/audit-log'},
  {label:'Activity log',icon:ScrollText,to:'/admin/activity-log'},

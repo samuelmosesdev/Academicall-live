@@ -8,20 +8,11 @@ export const FREE_LIMITS = {
 
 export const PRO_FEATURES = [
   "Unlimited courses across all faculties",
-  "Full practice banks — no 15-question cap",
+  "Up to 50 questions per course practice set",
   "Timed exam-mode quizzes",
   "All documents & materials per course",
   "Upload your own private study materials",
-  "Class timetable access",
   "Priority access to new CBT sets",
-];
-
-export const FREE_FEATURES = [
-  "Up to 5 courses (your department only)",
-  "Practice sets capped at 15 questions",
-  "1 document per course",
-  "Untimed practice only",
-  "Timetable locked",
 ];
 
 /** Default catalogue — admin can override URLs in Payments settings */
