@@ -293,7 +293,7 @@ export default function StudentCourses() {
         <div className="acx-stat is-lemon">
           <div className="acx-stat-n">{(data?.suggestions || []).filter((s) => !isAdded(s)).length}</div>
           <div className="acx-stat-l">Suggested for you</div>
-          <div className="acx-stat-h">{data?.curricula?.length ? `${data.curricula.length} curriculum list${data.curricula.length === 1 ? "" : "s"} for your programme` : "Set your programme to get suggestions"}</div>
+          <div className="acx-stat-h">{data?.curricula?.length ? `${data.curricula.length} curriculum list${data.curricula.length === 1 ? "" : "s"} for your programme` : p.programme ? "No published curriculum match yet" : "Set your programme to get suggestions"}</div>
         </div>
       </div>
 
@@ -349,7 +349,7 @@ export default function StudentCourses() {
           <div className="acx-callout mb-4">
             <Layers size={18} className="mt-0.5 shrink-0" />
             <div>
-              <p className="font-semibold">Add your programme to see its full course list</p>
+              <p className="font-semibold">{p.programme ? "Link your programme to its curriculum" : "Add your programme to see its full course list"}</p>
               <p className="mt-0.5 text-[0.8rem] opacity-80">We match your institution and programme to the national curriculum (NUC, NBTE or NCCE). <Link to="/profile" className="font-semibold underline">Update your academic details</Link></p>
             </div>
           </div>
@@ -371,7 +371,7 @@ export default function StudentCourses() {
         )}
 
         {(data?.suggestions || []).length === 0 ? (
-          <EmptyState icon={Library} title="No suggestions yet" description={p.hasProgramme ? "Your programme isn't matched to a published curriculum yet. Search the catalogue below or add a course yourself." : "Once your programme is set, its courses show up here."} className="!py-10" />
+          <EmptyState icon={Library} title="No suggestions yet" description={p.hasProgramme || p.programme ? "Your programme isn't matched to a published curriculum yet. Search the catalogue below or add a course yourself." : "Once your programme is set, its courses show up here."} className="!py-10" />
         ) : shown.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-sm text-text-muted">
             <Search size={20} /> Nothing matches these filters.
