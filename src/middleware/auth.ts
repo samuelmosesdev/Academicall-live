@@ -66,6 +66,6 @@ export function requireRole(...roles: Role[]) {
 }
 
 export const requireAdmin = requireRole("admin");
-export const requireStaff = requireRole("admin", "manager", "support");
+export const requireStaff = requireRole("admin", "manager", "support", "editor");
 export const requireStaffOrCourseRep = requireRole("admin", "manager", "support", "courseRep");
 export const requireAdminOrManager = requireRole("admin", "manager");

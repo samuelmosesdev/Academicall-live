@@ -355,8 +355,8 @@ router.post("/auth/verification/verify", authenticate, codeLimiter, L.verifyChec
 // Users
 router.get("/users/me", authenticate, authCtrl.me);
 router.patch("/users/me", authenticate, usersCtrl.updateMe);
-router.get("/users", authenticate, requireStaff, usersCtrl.listUsers);
-router.get("/users/stats", authenticate, requireStaff, usersCtrl.userStats);
+router.get("/users", authenticate, requireCap("users.view"), usersCtrl.listUsers);
+router.get("/users/stats", authenticate, requireCap("users.view"), usersCtrl.userStats);
 router.get("/users/course-rep-status", authenticate, usersCtrl.courseRepStatus);
 router.post("/users/staff", authenticate, requireCap("staff.manage"), usersCtrl.createStaff);
 router.get("/users/:id/materials", authenticate, requireCap("users.view"), sharesCtrl.userMaterials);

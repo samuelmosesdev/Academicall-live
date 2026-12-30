@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../src");
 
 /* Follow the in-app theme toggle (html.dark), not just the OS setting */
 @custom-variant dark (&:where(.dark, .dark *));

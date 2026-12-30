@@ -78,7 +78,8 @@ export const redeemCard=handle(async(req,res)=>{
     if(c.status==='redeemed'&&c.redeemedById===id) return {ok:true,alreadyRedeemed:true,plan:c.plan};
     if(c.status!=='issued'||new Date(c.expiresAt)<=new Date()) throw new HttpError(409,'This card is expired or no longer available.');
     // Lock the purchaser too, so two different cards extend rather than overwrite.
-    await tx.$queryRaw`SELECT id FROM users WHERE id=${id} FOR UPDATE`;
+    const purchaser=await tx.$queryRaw<Array<{id:string;emailVerified:boolean}>>`SELECT id, "emailVerified" FROM users WHERE id=${id} FOR UPDATE`;
+    if(!purchaser[0]?.emailVerified)throw new HttpError(403,'Verify your account email before redeeming this card.','email_verification_required');
     const current=await tx.subscription.findFirst({where:{userId:id,status:'active',endsAt:{gt:new Date()}},orderBy:{endsAt:'desc'}});
     const startsAt=new Date(); const endsAt=new Date(Math.max(Date.now(),current?.endsAt?.getTime()||0)+c.days*86400000);
     const updated=await tx.accessCard.updateMany({where:{id:c.id,status:'issued'},data:{status:'redeemed',redeemedById:id,redeemedAt:startsAt}});
@@ -96,7 +97,7 @@ export const tasks=handle(async(req,res)=>{
 });
 export const createTask=handle(async(req,res)=>{
  const b=z.object({title:z.string().trim().min(3).max(200),assigneeId:z.string().uuid(),dueAt:z.string().datetime().optional()}).strict().parse(req.body);
- const user=await prisma.user.findUnique({where:{id:b.assigneeId}});if(!user||!isStaffRole(user.role))throw new HttpError(400,'Choose an active staff account');
+ const user=await prisma.user.findUnique({where:{id:b.assigneeId}});if(!user||user.status!=='active'||!isStaffRole(user.role))throw new HttpError(400,'Choose an active staff account');
  res.status(201).json({item:await prisma.staffTask.create({data:{...b,dueAt:b.dueAt?new Date(b.dueAt):null,createdById:req.user!.id}})});
 });
 export const updateTask=handle(async(req,res)=>{

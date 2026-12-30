@@ -170,7 +170,7 @@ characters persist. Listing never returns full codes. No email delivery service
 is implied by issuing a card.
 
 Redemption locks the card row and purchaser row in a transaction, validates
-ownership/status/expiry, conditionally marks it redeemed, creates one subscription
+ownership/verified email/status/expiry, conditionally marks it redeemed, creates one subscription
 reference and updates the account plan. Same-account retries return success
 without a second subscription. Different cards for one purchaser extend existing
 access rather than racing. Redemption attempts are rate-limited. Revocation is
@@ -249,3 +249,16 @@ For live smoke tests, configure Firebase in hosting, provide the deployed fronte
 and API URLs, and make an authorised test account available through the normal
 secure account flow. The upstream API push requires repository write access;
 all deliverable source is already preserved under `backend/` in the main branch.
+
+## Delivery artifacts
+
+`scripts/package-upgrade.py` creates the source-only ZIP from tracked files. It
+includes the complete `backend/`, private question assets, frontend, native source,
+all migrations, docs and environment examples. It excludes dependencies, secrets,
+build outputs, Android generated caches/APKs, and the unchanged upstream submodule.
+
+Screenshots in the Task use `evidence/` names: `landing-{desktop,mobile}-final.png`,
+`student-{desktop,mobile}-final.png`, `admin-dashboard-final.png`,
+`access-cards-final.png`, `feature-access-final.png`, `notification-settings.png`,
+`utme-step-{1,2}.png`, `utme-exam.png`, `staff-responsibilities.png`, and
+`admin-utme-bank-final.png`. The evidence archive contains these final captures.
