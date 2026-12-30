@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 dist/
@@ -9,3 +9,6 @@ android/app/src/main/res/xml/config.xml
 # Local verification and distributable artifacts
 /evidence/
 /artifacts/
+
+.firebase/
+.wrangler/

@@ -1,16 +1,19 @@
-# API source included with the upgrade
+# API source and deployment
 
-This directory is the complete API runtime for this upgrade, based on upstream
-Academicall-api commit 3f7c521. The submodule could be cloned but GitHub rejected
-its push with “No anonymous write access”. This snapshot keeps all server work,
-private question assets, migrations, and tests in the pushed main repository.
+The API repository branch `comma/8162840576` is pushed through `08db01b`.
+The initial anonymous-write failure was resolved during the live-QA follow-up
+using the connected GitHub credential. The parent submodule now references that
+fetchable revision.
 
-Use this directory for deployment and migrations; the root Dockerfile does so.
-The existing Academicall-api submodule pointer remains unchanged. It is not the
-upgraded backend. No upstream commit that GitHub cannot fetch is referenced.
-Root src/controllers, src/routes and prisma are older compatibility scaffolding;
-do not deploy those for this upgrade or mix their migration history with this API.
+`backend/` is a self-contained source copy for the main repository's Dockerfile
+and downloadable ZIP. Its Express source and Prisma migration history match the
+API branch. Use one API service and one database migration history. The API repo
+can be deployed directly, or the root Dockerfile can deploy this copy.
 
-After upstream access is available, copy the changes into that repository and
-review/deploy them there, then update the submodule pointer. Keep one API database
-and migration history. See ../UPGRADE.md for ordered rollout instructions.
+The duplicate root API/schema and nested project snapshot were deleted. Generated
+node_modules and dist files were removed from the API repository; install/build
+from its lockfile. The API Dockerfile no longer overwrites installed dependencies
+with a checked-in node_modules tree.
+
+See ../UPGRADE.md for configuration and docs/LIVE-QA.md in the main repository for
+live findings and the deployment status.

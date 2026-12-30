@@ -10,13 +10,16 @@ private question assets, all existing migrations, new migrations, and tests.
 The root Dockerfile builds this directory on Node 22. The frontend remains Vite,
 React 19 and Tailwind v4 at the repository root.
 
-`Academicall-api` initialized at upstream `3f7c521`, but its push failed with
-`No anonymous write access / Authentication failed`. All upgraded server source
-is therefore included in this repository under `backend/`. The upstream submodule
-pointer stays at its fetchable original commit. No unavailable commit is required.
-See `backend/UPSTREAM.md`. Root `src/controllers`, `src/routes` and root `prisma`
-are legacy scaffolding, not the production API for this release. Do not mix their
-migration histories with `backend/prisma`.
+`Academicall-api` is now synchronized to the fetchable API branch
+`comma/8162840576` at `08db01b`. The initial anonymous push failed, but the live-QA
+follow-up restored authenticated GitHub access. `backend/` is the self-contained
+copy used by the root Dockerfile and source ZIP; the API repository uses the same
+Express source and PostgreSQL migration history. Deploy one API service, not two.
+
+The obsolete root API/schema, nested `scripts/` project snapshot, and duplicate
+providers were removed. Optional Firebase Hosting metadata is isolated in
+`firebase-functions/`; `functions/` contains only Cloudflare Pages code. See
+`backend/UPSTREAM.md` and `docs/LIVE-QA.md`.
 
 ## What changed
 
@@ -247,8 +250,8 @@ not introduce a motion library. Hold duration is retained as action confirmation
 
 For live smoke tests, configure Firebase in hosting, provide the deployed frontend
 and API URLs, and make an authorised test account available through the normal
-secure account flow. The upstream API push requires repository write access;
-all deliverable source is already preserved under `backend/` in the main branch.
+secure account flow. The matching API branch is pushed and all deliverable source is also preserved
+under `backend/` in the main branch.
 
 ## Delivery artifacts
 

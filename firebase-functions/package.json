@@ -1,0 +1,16 @@
+{
+  "name": "uofa-readers-functions",
+  "description": "Optional Firebase Hosting metadata adapter",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.3.0"
+  },
+  "private": true
+}
