@@ -228,7 +228,7 @@ export default function StaffChat() {
     return {
       authorUid: user?.uid,
       authorName: displayLabel(profile, user?.email || "Staff"),
-      authorRole: profile?.role || "agent",
+      authorRole: profile?.role || "support",
       authorPhoto: profile?.photoUrl || profile?.avatarUrl || profile?.photoURL || null,
       authorPlan: profile?.plan || null,
       authorSubscription: profile?.subscription || null,
@@ -516,7 +516,7 @@ export default function StaffChat() {
               Staff HQ
             </h1>
             <p className="flex items-center gap-1 text-xs text-text-muted">
-              <Users size={11} /> Admin · Alpha · Agents · live
+              <Users size={11} /> Admin · Manager · Staff · live
             </p>
           </div>
         </div>
@@ -917,7 +917,7 @@ export default function StaffChat() {
       >
         <form onSubmit={scheduleMeeting} className="space-y-3">
           <p className="text-xs text-text-muted">
-            Posts into Staff HQ so every Admin and Agent sees it.
+            Posts into Staff HQ so every Admin and staff sees it.
           </p>
           <input
             className={field}

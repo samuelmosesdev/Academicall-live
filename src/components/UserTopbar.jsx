@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BackButton from "./BackButton";
 import { Search, Bell, Moon, Sun, LogOut, Menu } from "lucide-react";
@@ -19,6 +19,8 @@ export default function UserTopbar({ profile, unreadCount, search, onSearchChang
   const { theme, toggleTheme, isDark } = useTheme();
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const [collapsed,setCollapsed]=useState(false);
+  useEffect(()=>{const update=()=>setCollapsed(window.scrollY>80);window.addEventListener('scroll',update,{passive:true});return()=>window.removeEventListener('scroll',update);},[]);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -39,7 +41,7 @@ export default function UserTopbar({ profile, unreadCount, search, onSearchChang
     "relative flex h-10 w-10 items-center justify-center rounded-full border border-border-light bg-card-light text-ink-muted transition hover:border-border-strong hover:text-ink";
 
   return (
-    <header className="topbar-paper sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border-light px-4 py-3 sm:px-8 lg:px-10 lg:py-4">
+    <header className={`${collapsed ? "topbar-collapsed" : ""} topbar-paper sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border-light px-4 py-3 sm:px-8 lg:px-10 lg:py-4`}>
       <div className="flex min-w-0 items-center gap-3">
         {onMenu && (
           <button type="button" onClick={onMenu} aria-label="Open menu" className={`${iconBtn} shrink-0 lg:hidden`}>
@@ -51,8 +53,8 @@ export default function UserTopbar({ profile, unreadCount, search, onSearchChang
         </span>
         <div className="min-w-0">
           <p className="eyebrow hidden text-ink-muted sm:block">{today}</p>
-          <p className="truncate font-display text-[1.15rem] font-[420] tracking-[-0.02em] text-ink sm:text-[1.4rem]">
-            {getGreeting()}, <span className="serif-i">{firstName}</span>
+          <p className="topbar-greeting font-display text-[1rem] font-[420] tracking-[-0.02em] text-ink sm:text-[1.4rem]">
+            <span className="greeting-prefix">{getGreeting()}, </span><span className="serif-i">{firstName}</span>
           </p>
         </div>
         <div className="hidden xl:block">

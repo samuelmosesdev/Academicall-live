@@ -36,9 +36,7 @@ export function useDashboardData() {
 
       const overviewData = overviewResult.value;
       const growthData = growthResult.value;
-      const documentData = documentResult.status === "fulfilled" ? documentResult.value : {};
       const activityData = activityResult.status === "fulfilled" ? activityResult.value : {};
-      const subscriptionData = subscriptionResult.status === "fulfilled" ? subscriptionResult.value : {};
       for (const [label, result] of [
         ["dashboard totals", overviewResult],
         ["dashboard growth", growthResult],
@@ -52,9 +50,9 @@ export function useDashboardData() {
       }
       setOverview(overviewData);
       setGrowthCounts(growthData.months || []);
-      setDocumentsCount((documentData.documents || []).length);
+      setDocumentsCount(overviewData.documentsUploaded ?? 0);
       setRecentActivity(activityData.activities || activityData.activity || []);
-      setActiveSubscriptions(subscriptionData.count || 0);
+      setActiveSubscriptions(overviewData.activeSubscriptions ?? 0);
     } catch (err) {
       console.error("[useDashboardData] API load failed:", err);
       setOverview(null);
@@ -78,7 +76,7 @@ export function useDashboardData() {
   const kpis = useMemo(() => {
     return {
       totalUsers: overview?.totalUsers ?? 0,
-      activeAgents: overview?.activeAgents ?? 0,
+      activeStaff: overview?.activeStaff ?? 0,
       documentsUploaded: documentsCount,
       activeSubscriptions,
     };

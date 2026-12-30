@@ -6,6 +6,7 @@ import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "./index.css";
 import "./dark-theme.css";
+import "./upgrade.css";
 import App from "./App.jsx";
 import DialogProvider from "./components/ui/DialogProvider.jsx";
 

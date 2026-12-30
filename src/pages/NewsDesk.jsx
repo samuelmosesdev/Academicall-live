@@ -14,7 +14,7 @@ const EMPTY = { title: "", excerpt: "", body: "", coverUrl: "", category: "Campu
 const STATUS_STYLE = { published: "bg-aqua-soft text-aqua-deep", review: "bg-lemon-soft text-[#6b6800]", hidden: "bg-status-danger/10 text-status-danger", draft: "bg-bg-elevated text-ink-muted" };
 const STATUS_LABEL = { published: "published", review: "awaiting approval", hidden: "taken down", draft: "draft" };
 
-/** News desk: News Agents and admins write, publish and manage stories. */
+/** News desk: News Staff and admins write, publish and manage stories. */
 export default function NewsDesk() {
   const [params, setParams] = useSearchParams();
   const [posts, setPosts] = useState(null);
@@ -54,7 +54,7 @@ export default function NewsDesk() {
 
       {chief && (
         <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          {[["mine", "My stories"], ["review", "Review queue"], ["newsroom", "All stories"], ["team", "News Agents"]].map(([id, label]) => (
+          {[["mine", "My stories"], ["review", "Review queue"], ["newsroom", "All stories"], ["team", "News Staff"]].map(([id, label]) => (
             <button key={id} type="button" onClick={() => setView(id)} className={`news-cat ${view === id ? "on" : ""}`}>{label}</button>
           ))}
         </div>

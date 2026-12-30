@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from "react";
 import {
   Check,
@@ -103,6 +104,7 @@ export default function StudentUpgrade() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
+      <Link to="/redeem" className="upgrade-message flex items-center justify-between">Have an access card? <span className="underline">Activate your plan →</span></Link>
       <section className="relative overflow-hidden rounded-3xl border border-teal/20 bg-midnight p-6 text-white shadow-lg sm:p-10">
         <div className="relative">
           <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">

@@ -170,7 +170,7 @@ export default function UserDashboard() {
       comments.push({
         id: `${Date.now()}_${user.uid}`,
         text,
-        authorUid: user.uid, // always stored for admin/agent accountability
+        authorUid: user.uid, // always stored for admin/staffMember accountability
         // Public fields (what students see)
         authorName: asAnonymous
           ? "Anonymous"

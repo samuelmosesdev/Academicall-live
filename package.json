@@ -9,7 +9,11 @@
     "lint": "oxlint src",
     "preview": "vite preview",
     "test:pages-functions": "node --test functions/_shared/og.test.mjs",
-    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name academicall --branch main"
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name academicall --branch main",
+    "test": "node --test tests/*.test.mjs",
+    "api:dev": "npm --prefix backend run dev",
+    "api:build": "npm --prefix backend run build",
+    "api:generate": "npm --prefix backend run prisma:generate"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

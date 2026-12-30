@@ -105,7 +105,7 @@ export const usersApi = {
   forcePasswordChange: (id, signOut = true) => api(`/users/${id}/force-password-change`, { method: "POST", body: { signOut } }),
   signOutEverywhere: (id) => api(`/users/${id}/sign-out`, { method: "POST" }),
   updateAccess: (id, body) => api(`/users/${id}/access`, { method: "PUT", body }),
-  createAgent: (body) => api("/users/agents", { method: "POST", body }),
+  createStaff: (body) => api("/users/staff", { method: "POST", body }),
   courseRepStatus: (department, level) =>
     api(
       `/users/course-rep-status?department=${encodeURIComponent(department)}&level=${encodeURIComponent(level)}`

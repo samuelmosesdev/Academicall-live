@@ -12,14 +12,14 @@ function formatTimestamp(ts) {
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-export default function RecentActivityTable({ activity, onAddUser, onAddAgent, onCreateCbt, onUploadAnnouncement }) {
+export default function RecentActivityTable({ activity, onAddUser, onAddStaff, onCreateCbt, onUploadAnnouncement }) {
   return (
     <div className="rounded-2xl border border-border-subtle bg-bg-panel p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-text-primary">Recent Activity</h3>
         <div className="flex flex-wrap gap-2">
-          <ActionButton icon={UserPlus} label="Add User" onClick={onAddUser} />
-          <ActionButton icon={UserCog2} label="Add Agent" onClick={onAddAgent} />
+          <ActionButton icon={UserPlus} label="Manage users" onClick={onAddUser} />
+          <ActionButton icon={UserCog2} label="Add staff" onClick={onAddStaff} />
           <ActionButton icon={ClipboardPlus} label="Create CBT" onClick={onCreateCbt} />
           <ActionButton icon={Megaphone} label="Upload Announcement" onClick={onUploadAnnouncement} />
         </div>

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   Users,
@@ -13,8 +12,6 @@ import KpiCard from "../components/KpiCard";
 import GrowthChart from "../components/GrowthChart";
 import FreeVsPaidDonut from "../components/FreeVsPaidDonut";
 import RecentActivityTable from "../components/RecentActivityTable";
-import Modal from "../components/Modal";
-import QuickAddForm from "../components/QuickAddForm";
 import { useDashboardData } from "../hooks/useDashboardData";
 import { PageHeader, LoadingState, ErrorState } from "../components/ui";
 import StaffFeed from "../components/StaffFeed";
@@ -22,7 +19,6 @@ import StaffFeed from "../components/StaffFeed";
 export default function AdminDashboard() {
   const { kpis, freeVsPaid, userGrowth, recentActivity, loading, error, retry } =
     useDashboardData();
-  const [modal, setModal] = useState(null);
   const navigate = useNavigate();
 
   if (loading) {
@@ -56,7 +52,7 @@ export default function AdminDashboard() {
             <div>
               <p className="text-base font-semibold text-text-primary">Staff HQ</p>
               <p className="mt-0.5 max-w-xl text-sm text-text-secondary">
-                Private workspace for Admin &amp; Agents — chat, voice notes, images,
+                Private workspace for Administrators and staff — chat, voice notes, images,
                 reactions, and schedule team meetings.
               </p>
             </div>
@@ -75,7 +71,7 @@ export default function AdminDashboard() {
             highlight
             icon={Users}
           />
-          <KpiCard label="Active Agents" value={kpis.activeAgents} icon={UserCog} />
+          <KpiCard label="Active staff" value={kpis.activeStaff} icon={UserCog} />
           <KpiCard
             label="Documents Uploaded"
             value={kpis.documentsUploaded.toLocaleString()}
@@ -100,8 +96,8 @@ export default function AdminDashboard() {
       <section aria-label="Recent activity">
         <RecentActivityTable
           activity={recentActivity}
-          onAddUser={() => setModal("user")}
-          onAddAgent={() => setModal("agent")}
+          onAddUser={() => navigate("/admin/users")}
+          onAddStaff={() => navigate("/admin/staff")}
           onCreateCbt={() => navigate("/admin/cbt-builder")}
           onUploadAnnouncement={() => navigate("/admin/announcements")}
         />
@@ -123,13 +119,7 @@ export default function AdminDashboard() {
         <StaffFeed compact maxItems={5} />
       </section>
 
-      <Modal
-        title={modal === "agent" ? "Add Agent" : "Add User"}
-        open={!!modal}
-        onClose={() => setModal(null)}
-      >
-        <QuickAddForm target={modal} onDone={() => setModal(null)} />
-      </Modal>
+
     </div>
   );
 }

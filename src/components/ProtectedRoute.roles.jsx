@@ -4,7 +4,7 @@ import { LoadingState } from "./ui";
 
 function homeForRole(role) {
   if (role === "admin") return "/admin";
-  if (role === "agent" || role === "alphaAgent") return "/agent";
+  if (role === "support" || role === "manager" || role === "editor") return "/staff";
   // user + courseRep both use student app
   return "/home";
 }
@@ -22,7 +22,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
   }
 
   const role = profile?.role || user?.role || "user";
-  const isStaff = role === "admin" || role === "agent" || role === "alphaAgent";
+  const isStaff = role === "admin" || role === "support" || role === "manager" || role === "editor";
   if (!profile && !isStaff) {
     return <Navigate to="/complete-profile" replace />;
   }

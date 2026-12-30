@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
-import { isCourseRep, isAdmin, isAlpha } from "../lib/roles";
+import { isCourseRep, isAdmin, isManager } from "../lib/roles";
 import { logActivity } from "../lib/activityLog";
 import { uploadDocumentToCloudinary } from "../lib/cloudinaryUpload";
 import AiCourseImportModal from "../components/AiCourseImportModal";
@@ -52,7 +52,7 @@ const LEVELS = [
 export default function CourseRepPanel() {
   const { user, profile, authMode } = useAuth();
   const allowed =
-    isCourseRep(profile) || isAdmin(profile) || isAlpha(profile);
+    isCourseRep(profile) || isAdmin(profile) || isManager(profile);
 
   // The API's historical "department" scope field contains the assigned programme.
   const department = profile?.courseRepMeta?.program || profile?.program || "";

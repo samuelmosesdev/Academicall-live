@@ -270,7 +270,7 @@ export async function updateMe(req: Request, res: Response) {
 }
 
 const adminUpdateSchema = z.object({
-  role: z.enum(["admin", "alphaAgent", "agent", "courseRep", "user"]).optional(),
+  role: z.enum(["admin", "manager", "support", "editor", "courseRep", "user"]).optional(),
   plan: z.enum(["free", "pro", "annual"]).optional(),
   status: z.enum(["active", "suspended", "deleted"]).optional(),
   name: z.string().optional(),
@@ -413,16 +413,16 @@ export async function adminResetPassword(req: Request, res: Response) {
   }
 }
 
-const createAgentSchema = z.object({
+const createStaffSchema = z.object({
   email: z.string().trim().email().transform((value) => value.toLowerCase()),
   password: z.string().min(6),
   name: z.string().trim().min(1).optional(),
-  role: z.enum(["agent", "alphaAgent"]),
+  role: z.enum(["support", "manager", "editor"]),
 });
 
-export async function createAgent(req: Request, res: Response) {
+export async function createStaff(req: Request, res: Response) {
   try {
-    const body = createAgentSchema.parse(req.body);
+    const body = createStaffSchema.parse(req.body);
     const existing = await prisma.user.findUnique({ where: { email: body.email } });
     if (existing) return res.status(409).json({ error: "Email already registered" });
     const user = await prisma.user.create({
@@ -434,7 +434,7 @@ export async function createAgent(req: Request, res: Response) {
         emailVerified: true,
         profileComplete: true,
         mustChangePassword: true,
-        agentDomain: body.email.split("@")[1],
+        staffDomain: body.email.split("@")[1],
         createdByAdmin: true,
         createdByUid: req.user?.id,
       },
@@ -444,7 +444,7 @@ export async function createAgent(req: Request, res: Response) {
   } catch (err) {
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors });
     console.error(err);
-    return res.status(500).json({ error: "Could not create agent" });
+    return res.status(500).json({ error: "Could not create staff account" });
   }
 }
 

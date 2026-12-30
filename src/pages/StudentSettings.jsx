@@ -1,3 +1,4 @@
+import PushSettings from '../components/PushSettings';
 import { useEffect, useState } from "react";
 import {
   User,
@@ -118,16 +119,7 @@ export default function StudentSettings() {
   }
 
   async function enableBrowserNotifications() {
-    if (typeof Notification === "undefined") {
-      setMsg("Notifications are not supported here.");
-      return;
-    }
-    const p = await Notification.requestPermission();
-    setMsg(
-      p === "granted"
-        ? "Browser notifications allowed."
-        : "Notification permission was not granted."
-    );
+    document.getElementById('browser-notifications')?.scrollIntoView({behavior:'smooth'});
   }
 
   const section = "rounded-2xl border border-border-light bg-card-light p-5 space-y-4";
@@ -273,6 +265,7 @@ export default function StudentSettings() {
         </div>
       </section>
 
+      <PushSettings />
       {/* 3. Notifications */}
       <section className={section}>
         <h2 className={heading}>

@@ -1,0 +1,4 @@
+Commit: f68cbe0600b595e271dd9cd2ce4d7e3a40ea2336
+Upgraded API: backend/
+Setup and validation: UPGRADE.md
+Generated bundles, dependencies and secrets are excluded.

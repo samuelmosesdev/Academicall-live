@@ -11,7 +11,7 @@ import { Drawer, PageHeader, Pager, SearchField, SkeletonRows } from "../compone
 import { InstitutionChoice, choicesFromProfile } from "../components/house/AspirantChoicesForm";
 import { useInstitutionSearch, institutionLabel } from "../hooks/useInstitutions";
 
-/** Admin / agents with aspirants.view: every aspirant, their institutions of choice and details. */
+/** Admin / staff with aspirants.view: every aspirant, their institutions of choice and details. */
 export default function AdminAspirants() {
   const { profile } = useAuth();
   const [q, setQ] = useState("");
@@ -32,7 +32,7 @@ export default function AdminAspirants() {
   const stats = data?.stats;
   return (
     <div className="space-y-6">
-      <PageHeader title="Aspirants" description="People seeking admission, their first and second choices, UTME details and Aspirant House activity." actions={can(profile, "houses.manage") || can(profile, "users.houseLeader") ? <Link to={profile?.role === "admin" ? "/admin/houses" : "/agent/houses"} className="acx-btn"><Building2 size={14} /> Aspirant Houses</Link> : null} />
+      <PageHeader title="Aspirants" description="People seeking admission, their first and second choices, UTME details and Aspirant House activity." actions={can(profile, "houses.manage") || can(profile, "users.houseLeader") ? <Link to={profile?.role === "admin" ? "/admin/houses" : "/staff/houses"} className="acx-btn"><Building2 size={14} /> Aspirant Houses</Link> : null} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="acx-stat is-ink"><p className="acx-stat-n text-white">{stats ? stats.total.toLocaleString() : "…"}</p><p className="acx-stat-l text-white">Aspirants</p><p className="acx-stat-h text-white/60">{stats ? `${stats.newThisWeek} joined this week` : ""}</p></div>

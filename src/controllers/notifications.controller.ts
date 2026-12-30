@@ -44,7 +44,7 @@ export async function markRead(req: Request, res: Response) {
 }
 
 export async function markAdminRead(req: Request, res: Response) {
-  if (!req.user || !["admin", "alphaAgent", "agent"].includes(req.user.role)) {
+  if (!req.user || !["admin", "manager", "support", "editor"].includes(req.user.role)) {
     return res.status(403).json({ error: "Forbidden" });
   }
   const notification = await prisma.notification.findUnique({ where: { id: String(req.params.id) } });
@@ -57,7 +57,7 @@ export async function markAdminRead(req: Request, res: Response) {
 }
 
 export async function markAllAdminRead(req: Request, res: Response) {
-  if (!req.user || !["admin", "alphaAgent", "agent"].includes(req.user.role)) {
+  if (!req.user || !["admin", "manager", "support", "editor"].includes(req.user.role)) {
     return res.status(403).json({ error: "Forbidden" });
   }
   await prisma.notification.updateMany({
@@ -99,10 +99,10 @@ export async function createNotification(req: Request, res: Response) {
   try {
     const body = createSchema.parse(req.body);
 
-    const userId = body.userId || ( ["admin", "alphaAgent", "agent"].includes(req.user.role)
+    const userId = body.userId || ( ["admin", "manager", "support", "editor"].includes(req.user.role)
       ? req.user.id
       : (await prisma.user.findFirst({ where: { role: "admin", status: "active" }, select: { id: true } }))?.id || req.user.id);
-    if (userId !== req.user.id && !["admin", "alphaAgent", "agent"].includes(req.user.role)) {
+    if (userId !== req.user.id && !["admin", "manager", "support", "editor"].includes(req.user.role)) {
       return res.status(403).json({ error: "Cannot notify another user" });
     }
     const allowedTypes = ["general", "payment_claim", "class_event", "announcement", "system"] as const;

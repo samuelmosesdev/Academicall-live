@@ -1,0 +1,17 @@
+import { useEffect, useState } from 'react';
+import { Bell, BellRing, CalendarDays, ShieldCheck } from 'lucide-react';
+import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { pushAvailable, registerFcmToken, unregisterFcmToken } from '../lib/fcm';
+export default function PushSettings(){
+ const {user}=useAuth();const [data,setData]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{api('/me/notification-prefs').then(setData).catch(e=>setMessage(e.message));},[]);
+ async function save(prefs){setBusy(true);try{await api('/me/notification-prefs',{method:'PUT',body:prefs});setData(d=>({...d,prefs}));setMessage('Notification preferences saved.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+ async function enable(){setBusy(true);try{const token=await registerFcmToken(user?.uid,{requestPermission:true});setMessage(token?'This browser is connected. You’ll receive the updates you choose.':'Permission was not granted. You can allow notifications in your browser’s site settings.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+ const prefs=data?.prefs||{push:true,types:{}};
+ return <section className="upgrade-panel" id="browser-notifications"><span className="upgrade-overline">STAY IN THE LOOP</span><div className="flex items-center gap-3 mb-3"><BellRing size={23}/><h2 className="text-xl font-medium">Updates worth a little interruption.</h2></div><p className="upgrade-muted">Classes and admin announcements are on by default. Choose the other updates you want to hear about.</p>
+ {(!pushAvailable()||data?.pushReady===false)&&<p className="upgrade-message">Browser push is not configured for this environment. Your preferences still work and in-app notifications remain available.</p>}
+ <div className="upgrade-row"><div><strong className="text-sm">Browser notifications</strong><p>Only after you allow this browser.</p></div><button role="switch" aria-label="Browser notifications" aria-checked={prefs.push} disabled={!data||busy} className="upgrade-toggle" onClick={()=>save({...prefs,push:!prefs.push})}/></div>
+ {(data?.groups||[{key:'classes',label:'Classes'},{key:'announcements',label:'Admin announcements'}]).map(g=>{const enabled=prefs.types?.[g.key]??['classes','announcements','account'].includes(g.key);return <div className="upgrade-row" key={g.key}><div><strong className="text-sm flex gap-2">{g.key==='classes'?<CalendarDays size={16}/>:g.key==='announcements'?<ShieldCheck size={16}/>:<Bell size={16}/>} {g.label}</strong><p>{g.key==='classes'?'Timetable changes, class times, and cancellations.':g.key==='announcements'?'Important announcements from your school and administrators.':'Optional updates. You’re in control.'}</p></div><button role="switch" aria-label={g.label} aria-checked={enabled} disabled={!data||busy} className="upgrade-toggle" onClick={()=>save({...prefs,types:{...prefs.types,[g.key]:!enabled}})}/></div>;})}
+ <button className="aurora-button mt-5" onClick={enable} disabled={!pushAvailable()||data?.pushReady===false||busy}>Connect this browser <Bell size={16}/></button><button className="text-sm ml-5 mt-4 underline" disabled={busy} onClick={async()=>{setBusy(true);try{await unregisterFcmToken();setMessage('This browser is disconnected.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}}>Disconnect browser</button>{message&&<p role="status" className="upgrade-message">{message}</p>}</section>;
+}

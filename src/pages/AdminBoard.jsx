@@ -14,7 +14,7 @@ const toLocal = (d) => (d ? new Date(new Date(d).getTime() - new Date().getTimez
 
 /**
  * Dashboard board — what the big panel on the student dashboard shows.
- * Admins and agents with the "Dashboard board" permission only.
+ * Admins and staff with the "Dashboard board" permission only.
  */
 export default function AdminBoard() {
   const [data, setData] = useState(null);

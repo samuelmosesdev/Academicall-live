@@ -45,7 +45,7 @@ export const adminHousesApi = {
   removeLeader: (id, userId) => api(`/admin/houses/${id}/leaders/${userId}`, { method: "DELETE" }),
 };
 
-/** Student dashboard board (curated by admins / agents with board.manage). */
+/** Student dashboard board (curated by admins / staff with board.manage). */
 export const boardApi = {
   get: (audience) => api(`/board${qs({ audience })}`),
   admin: () => api("/admin/board"),

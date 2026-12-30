@@ -11,7 +11,7 @@ import HouseMembers from "../components/house/HouseMembers";
 import { SkeletonCards } from "../components/ui/Skeleton";
 
 /**
- * House desk — where House Leaders (students or agents the admin picked) run their houses:
+ * House desk — where House Leaders (students or staff the admin picked) run their houses:
  * start and pin threads, mention members, and manage membership.
  * Routes: /house-desk, /house-desk/:houseId, /house-desk/:houseId/members, /house-desk/:houseId/t/:threadId
  */
@@ -33,7 +33,7 @@ export function HouseDeskLayout() {
               <p className="sec-sub">Post updates, pin what matters, mention members and keep each Aspirant House friendly.</p>
             </div>
             {can(profile, "houses.manage") && (
-              <Link to={profile?.role === "admin" ? "/admin/houses" : "/agent/houses"} className="sec-new"><Building2 size={16} /> All houses</Link>
+              <Link to={profile?.role === "admin" ? "/admin/houses" : "/staff/houses"} className="sec-new"><Building2 size={16} /> All houses</Link>
             )}
           </div>
         </div>

@@ -5,7 +5,7 @@ import { matchesRequiredRole } from "../lib/roles";
 
 function homeForRole(role) {
   if (role === "admin") return "/admin";
-  if (role === "agent" || role === "alphaAgent") return "/agent";
+  if (role === "support" || role === "manager" || role === "editor") return "/staff";
   return "/home";
 }
 
@@ -22,7 +22,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
   }
 
   const role = profile?.role || user?.role || "user";
-  const isStaff = role === "admin" || role === "agent" || role === "alphaAgent";
+  const isStaff = role === "admin" || role === "support" || role === "manager" || role === "editor";
   if (!profile && !isStaff) {
     return <Navigate to="/complete-profile" replace />;
   }
@@ -33,7 +33,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
   const needsProfileSetup = isStudentSide && verified && !(profile && profile.profileComplete);
   const onboardingDone = !isStudentSide || (verified && profile && profile.profileComplete);
 
-  // Agents / staff created by admin must set their own password first
+  // Staff / staff created by admin must set their own password first
   const needsPasswordChange = Boolean(profile?.mustChangePassword);
   if (needsPasswordChange && location.pathname !== "/change-password") {
     return <Navigate to="/change-password" replace />;
@@ -62,15 +62,15 @@ export default function ProtectedRoute({ children, requiredRole }) {
     return <Navigate to={homeForRole(role)} replace />;
   }
 
-  // Suspended agents
+  // Suspended staff
   if (
-    (role === "agent" || role === "alphaAgent") &&
+    (role === "support" || role === "manager" || role === "editor") &&
     profile.status === "suspended" &&
     location.pathname !== "/login"
   ) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6 text-center text-sm text-text-secondary">
-        Your agent account is suspended. Contact an administrator.
+        Your staff account is suspended. Contact an administrator.
       </div>
     );
   }

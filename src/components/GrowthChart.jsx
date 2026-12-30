@@ -18,8 +18,8 @@ export default function GrowthChart({ data }) {
         <h3 className="text-sm font-semibold text-text-primary">User Growth Over Time</h3>
         <div className="flex gap-2">
           {[
-            { key: "6m", label: "Paid Users" },
-            { key: "year", label: "Total Users" },
+            { key: "6m", label: "New members" },
+            { key: "year", label: "Total members" },
           ].map((opt) => (
             <button
               key={opt.key}
@@ -65,7 +65,7 @@ export default function GrowthChart({ data }) {
             />
             <Area
               type="monotone"
-              dataKey="users"
+              dataKey={range === "6m" ? "new" : "users"}
               stroke="var(--color-accent)"
               strokeWidth={2}
               fill="url(#growthFill)"

@@ -3,9 +3,9 @@ import { serverTimestamp } from "firebase/firestore";
 import { useAuth } from "../context/AuthContext";
 import {
   isAdmin,
-  isAlpha,
+  isManager,
   ADMIN_ASSIGNABLE,
-  ALPHA_ASSIGNABLE,
+  MANAGER_ASSIGNABLE,
   ROLE_LABELS,
 } from "../lib/roles";
 import { logActivity } from "../lib/activityLog";
@@ -38,10 +38,10 @@ export default function AssignRoleControl({ targetUser }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  if (!isAdmin(profile) && !isAlpha(profile)) return null;
-  if (isAlpha(profile) && targetUser.role === "admin") return null;
+  if (!isAdmin(profile) && !isManager(profile)) return null;
+  if (isManager(profile) && targetUser.role === "admin") return null;
 
-  const options = isAdmin(profile) ? ADMIN_ASSIGNABLE : ALPHA_ASSIGNABLE;
+  const options = isAdmin(profile) ? ADMIN_ASSIGNABLE : MANAGER_ASSIGNABLE;
   const depts = departmentsFor(repFaculty);
   const programs = programsFor(repDepartment);
 

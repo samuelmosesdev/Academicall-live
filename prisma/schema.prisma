@@ -9,8 +9,9 @@ datasource db {
 
 enum Role {
   admin
-  alphaAgent
-  agent
+  manager
+  editor
+  support
   courseRep
   user
 }
@@ -85,7 +86,7 @@ model User {
   courseRepMeta           Json?
   assignedBy              String?
   assignedAt              DateTime?
-  agentDomain             String?
+  staffDomain             String?
   createdByAdmin          Boolean    @default(false)
   createdByUid            String?
   canImportAI             Boolean    @default(true)
@@ -127,7 +128,7 @@ model Document {
   faculty      String?
   department   String?
   level        String?
-  source       String? // "courseRep" | "admin" | "agent"
+  source       String? // "courseRep" | "admin" | "support"
   status       String   @default("approved") // approved | pending | rejected
   uploadedById String
   uploadedBy   User     @relation("UploadedBy", fields: [uploadedById], references: [id])
@@ -325,7 +326,7 @@ model Subscription {
   @@map("subscriptions")
 }
 
-model Agent {
+model StaffProfile {
   id        String   @id @default(uuid())
   userId    String?
   name      String?
@@ -337,7 +338,7 @@ model Agent {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
-  @@map("agents")
+  @@map("staff_profiles")
 }
 
 model TimetableEvent {

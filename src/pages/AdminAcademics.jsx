@@ -462,7 +462,7 @@ function Curricula() {
 export default function AdminAcademics() {
   const { profile } = useAuth();
   const location = useLocation();
-  const base = location.pathname.startsWith("/agent") ? "/agent" : "/admin";
+  const base = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((x) => x.id === params.get("tab")) ? params.get("tab") : "overview";
   const go = (id) => setParams(id === "overview" ? {} : { tab: id }, { replace: true });

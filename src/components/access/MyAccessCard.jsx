@@ -4,15 +4,15 @@ import { useAccessCatalog } from "./AccessEditor";
 import { ROLE_LABELS, hasTag } from "../../lib/roles";
 
 const SHORTCUTS = [
-  { cap: "users.view", to: "/agent/users", label: "Users" },
-  { cap: "documents.review", to: "/agent/documents", label: "Review materials" },
-  { cap: "files.center", to: "/agent/files", label: "Document Center" },
-  { cap: "requests.review", to: "/agent/requests", label: "Requests" },
-  { cap: "payments.review", to: "/agent/payments", label: "Payments" },
-  { cap: "activity.view", to: "/agent/activity-log", label: "Activity log" },
+  { cap: "users.view", to: "/staff/users", label: "Users" },
+  { cap: "documents.review", to: "/staff/documents", label: "Review materials" },
+  { cap: "files.center", to: "/staff/files", label: "Document Center" },
+  { cap: "requests.review", to: "/staff/requests", label: "Requests" },
+  { cap: "payments.review", to: "/staff/payments", label: "Payments" },
+  { cap: "activity.view", to: "/staff/activity-log", label: "Activity log" },
 ];
 
-/** "What I can do" for an agent: role, duties, and the permissions an admin gave them. */
+/** "What I can do" for an support: role, duties, and the permissions an admin gave them. */
 export default function MyAccessCard({ profile }) {
   const catalog = useAccessCatalog();
   const caps = profile?.capabilities || [];

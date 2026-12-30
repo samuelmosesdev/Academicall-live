@@ -41,9 +41,9 @@ export const chiefApi = {
   posts: (params = {}) => api(`/news/chief/posts${qs(params)}`),
   moderate: (id, action, note) => api(`/news/chief/posts/${id}`, { method: "PATCH", body: { action, note } }),
   remove: (id, reason) => api(`/news/chief/posts/${id}`, { method: "DELETE", body: { reason } }),
-  agents: () => api("/news/chief/agents"),
-  setAgent: (id, newsStatus, reason) => api(`/news/chief/agents/${id}`, { method: "PATCH", body: { newsStatus, reason } }),
-  removeDuty: (id) => api(`/news/chief/agents/${id}/duty`, { method: "DELETE" }),
+  staff: () => api("/news/chief/staff"),
+  setStaffMember: (id, newsStatus, reason) => api(`/news/chief/staff/${id}`, { method: "PATCH", body: { newsStatus, reason } }),
+  removeDuty: (id) => api(`/news/chief/staff/${id}/duty`, { method: "DELETE" }),
 };
 
 export function timeAgo(date) {

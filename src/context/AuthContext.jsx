@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { authApi, twoFactorApi, usersApi } from "../lib/api";
-import { registerFcmToken } from "../lib/fcm";
+import { registerFcmToken, unregisterFcmToken, listenForForegroundMessages } from "../lib/fcm";
 import { startRealtime, stopRealtime } from "../lib/realtime";
 import { setGroupsAccount } from "../hooks/useGroups";
 
@@ -113,6 +113,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    try { await unregisterFcmToken(); } catch { /* still clear the session */ }
     fcmRegisteredRef.current = false;
     stopRealtime();
     setGroupsAccount(null);
@@ -140,6 +141,18 @@ export function AuthProvider({ children }) {
       fcmRegisteredRef.current = false;
     });
   }, [profileReady, user?.uid, authMode]);
+
+  // Show foreground delivery through the registered browser notification worker.
+  useEffect(()=>{
+    if(!user?.uid)return undefined;
+    return listenForForegroundMessages(async payload=>{
+      if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+      const registration=await navigator.serviceWorker?.getRegistration();
+      await registration?.showNotification(payload.notification?.title||payload.data?.title||'Academicall',{
+        body:payload.notification?.body||payload.data?.body||'',icon:'/favicon.svg',data:payload.data||{},tag:payload.data?.notificationId,
+      });
+    });
+  },[user?.uid]);
 
   // ---------- Initial load: restore session from stored JWT ----------
   useEffect(() => {

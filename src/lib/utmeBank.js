@@ -1,8 +1,8 @@
 /**
  * UTME CBT question bank + session helpers.
  *
- * The bank is static: public/utme/index.json lists subjects, and each subject
- * lives in public/utme/<slug>.json (topics, years, passages, questions).
+ * The bank lives in private API assets. Candidates receive a server-selected
+ * session, never the bank files or inventory. Admins use authenticated routes.
  * Questions whose maths, tables or diagrams can't be shown as plain text carry
  * pre-cropped pictures in public/utme/img/<slug>/ (diagrams are watermarked).
  *
@@ -13,10 +13,9 @@
  *   a   correct option index                       k  official key when our review differs
  *   e   explanation                                p  passage id     block 1 = whole question is a picture
  */
-import { api } from "./api";
+import { api, API_BASE } from "./api";
 
 const BASE = (import.meta.env.VITE_UTME_BASE || "/utme").replace(/\/$/, "");
-const cache = new Map();
 
 export const ENGLISH = "use-of-english";
 /** JAMB UTME: English 60, every other subject 40; 180 questions in 2 hours. */
@@ -24,30 +23,11 @@ export const JAMB_COUNT = (slug) => (slug === ENGLISH ? 60 : 40);
 export const JAMB_SECONDS_PER_QUESTION = 7200 / 180;
 
 export function imgUrl(slug, file) {
-  return `${BASE}/img/${slug}/${file}`;
+  return String(file).startsWith("/utme/media/") ? `${API_BASE}${file}` : `${BASE}/img/${slug}/${file}`;
 }
 
-export async function loadIndex() {
-  if (cache.has("index")) return cache.get("index");
-  const p = fetch(`${BASE}/index.json`).then((r) => {
-    if (!r.ok) throw new Error("The question bank couldn't load. Check your connection and try again.");
-    return r.json();
-  });
-  cache.set("index", p);
-  p.catch(() => cache.delete("index"));
-  return p;
-}
-
-export async function loadSubject(slug) {
-  if (cache.has(slug)) return cache.get(slug);
-  const p = fetch(`${BASE}/${slug}.json`).then((r) => {
-    if (!r.ok) throw new Error("This subject couldn't load. Check your connection and try again.");
-    return r.json();
-  });
-  cache.set(slug, p);
-  p.catch(() => cache.delete(slug));
-  return p;
-}
+export async function loadIndex() { return api('/admin/utme/bank'); }
+export async function loadSubject(slug) { return api(`/admin/utme/bank/${encodeURIComponent(slug)}`); }
 
 function shuffle(arr, rnd = Math.random) {
   const a = arr.slice();

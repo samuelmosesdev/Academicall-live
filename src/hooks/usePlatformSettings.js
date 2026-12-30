@@ -33,7 +33,7 @@ export const DEFAULT_SETTINGS = {
   modules: {
     readingHub: true,
     cbtBuilder: true,
-    agents: true,
+    staff: true,
     announcements: true,
     payments: true,
   },

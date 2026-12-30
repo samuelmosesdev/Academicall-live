@@ -2,8 +2,9 @@
 
 export const ROLES = {
   ADMIN: "admin",
-  ALPHA: "alphaAgent",
-  AGENT: "agent",
+  MANAGER: "manager",
+  SUPPORT: "support",
+  EDITOR: "editor",
   COURSE_REP: "courseRep",
   NEWS_AGENT: "newsAgent",
   USER: "user",
@@ -12,8 +13,9 @@ export const ROLES = {
 
 export const ROLE_LABELS = {
   admin: "Admin",
-  alphaAgent: "Agent Alpha (Elevated)",
-  agent: "Agent (Beta)",
+  manager: "Manager",
+  support: "Support",
+  editor: "Content editor",
   courseRep: "Course Rep",
   newsAgent: "News Agent",
   user: "Student",
@@ -24,8 +26,9 @@ export const ROLE_LABELS = {
 export const ADMIN_ASSIGNABLE = [
   "user",
   "courseRep",
-  "agent",
-  "alphaAgent",
+  "support",
+  "editor",
+  "manager",
   "admin",
 ];
 
@@ -51,7 +54,7 @@ export function hasTag(profile, tag) {
 
 /**
  * Capability check. The API computes each person's capabilities (the admin
- * chooses them per agent); admins always have all of them.
+ * chooses them per staffMember); admins always have all of them.
  */
 export function can(profile, cap) {
   if (roleOf(profile) === "admin") return true;
@@ -66,8 +69,8 @@ export function isSecretary(profile) {
   return roleOf(profile) === "admin" || hasTag(profile, "secretary");
 }
 
-/** Roles an Alpha Agent may assign (never admin) */
-export const ALPHA_ASSIGNABLE = ["user", "courseRep"];
+/** Roles an Manager may assign (never admin) */
+export const MANAGER_ASSIGNABLE = ["user", "courseRep"];
 
 export function roleOf(profile) {
   return profile?.role || "user";
@@ -77,12 +80,12 @@ export function isAdmin(profile) {
   return roleOf(profile) === ROLES.ADMIN;
 }
 
-export function isAlpha(profile) {
-  return roleOf(profile) === ROLES.ALPHA;
+export function isManager(profile) {
+  return roleOf(profile) === ROLES.MANAGER;
 }
 
-export function isAgent(profile) {
-  return roleOf(profile) === ROLES.AGENT;
+export function isSupport(profile) {
+  return roleOf(profile) === ROLES.SUPPORT;
 }
 
 export function isCourseRep(profile) {
@@ -95,7 +98,7 @@ export function isNewsAgent(profile) {
 
 export function isStaff(profile) {
   const r = roleOf(profile);
-  return r === ROLES.ADMIN || r === ROLES.ALPHA || r === ROLES.AGENT;
+  return r === ROLES.ADMIN || r === ROLES.MANAGER || (r === ROLES.SUPPORT || r === ROLES.EDITOR);
 }
 
 /** Can write and publish Academicall News */
@@ -105,19 +108,19 @@ export function canWriteNews(profile) {
 
 /** Can approve requests */
 export function canApprove(profile) {
-  return isAdmin(profile) || isAlpha(profile);
+  return isAdmin(profile) || isManager(profile);
 }
 
 /** Can send platform announcements */
 export function canAnnounce(profile) {
-  return isAdmin(profile) || isAlpha(profile);
+  return isAdmin(profile) || isManager(profile);
 }
 
 /** Dashboard path after login */
 export function homePathFor(profile) {
   const r = roleOf(profile);
   if (r === ROLES.ADMIN) return "/admin";
-  if (r === ROLES.ALPHA || r === ROLES.AGENT) return "/agent";
+  if (r === ROLES.MANAGER || (r === ROLES.SUPPORT || r === ROLES.EDITOR)) return "/staff";
   return "/home";
 }
 
@@ -144,7 +147,7 @@ export function nextOnboardingPath(profile) {
 /**
  * ProtectedRoute-style check.
  * requiredRole: single role or array. Special:
- *  - "staff" => admin | alpha | agent
+ *  - "staff" => admin | alpha | staffMember
  *  - "approver" => admin | alpha
  *  - "user" => student side including courseRep
  */
@@ -162,6 +165,6 @@ export function matchesRequiredRole(profile, requiredRole) {
   if (requiredRole === "newsDesk") return canWriteNews(profile);
   if (requiredRole === "houseDesk") return isHouseLeader(profile) || canAny(profile, "houses.manage");
   if (requiredRole === "aspirant") return r === "aspirant";
-  if (requiredRole === "agent") return r === "agent" || r === "alphaAgent";
+  if (requiredRole === "support") return r === "support" || r === "manager";
   return r === requiredRole;
 }

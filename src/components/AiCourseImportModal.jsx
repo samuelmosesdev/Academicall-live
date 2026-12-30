@@ -16,7 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { extractCoursesFromFile } from "../lib/geminiGenerate";
 
 /**
- * mode: "direct" = write to courses (admin/agent)
+ * mode: "direct" = write to courses (admin/staffMember)
  * mode: "request" = Course Rep → requests for admin approval
  */
 export default function AiCourseImportModal({

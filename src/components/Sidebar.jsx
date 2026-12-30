@@ -1,4 +1,4 @@
-import { useTheme } from "../context/ThemeContext";
+import { Fragment, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -13,7 +13,6 @@ import {
   ClipboardCheck,
   ScrollText,
   MessageSquare,
-  Mail,
   Bell,
   GraduationCap,
   Newspaper,
@@ -28,37 +27,44 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", icon: LayoutDashboard, to: "/admin" },
-  { label: "Staff HQ", icon: MessageSquare, to: "/admin/staff-chat" },
-  { label: "Work email", icon: Mail, to: "/admin/mail" },
-  { label: "Dept Feeds", icon: Megaphone, to: "/admin/feeds" },
-  { label: "Users", icon: Users, to: "/admin/users" },
-  { label: "Aspirants", icon: Compass, to: "/admin/aspirants" },
-  { label: "Aspirant Houses", icon: Building2, to: "/admin/houses" },
-  { label: "Dashboard board", icon: GalleryHorizontalEnd, to: "/admin/board" },
-  { label: "Staff access", icon: ShieldCheck, to: "/admin/access" },
-  { label: "Activity", icon: ScrollText, to: "/admin/activity" },
-  { label: "Governance", icon: UserCog, to: "/admin/governance" },
-  { label: "Audit Log", icon: ScrollText, to: "/admin/audit-log" },
-  { label: "Notifications", icon: Bell, to: "/admin/notifications" },
-  { label: "Agents", icon: UserCog, to: "/admin/agents" },
-  { label: "Documents", icon: FileText, to: "/admin/documents" },
-  { label: "Document Center", icon: FolderArchive, to: "/admin/files" },
-  { label: "Academics", icon: GraduationCap, to: "/admin/academics" },
-  { label: "Course import", icon: BookOpen, to: "/admin/courses" },
-  { label: "CBT Builder", icon: ClipboardList, to: "/admin/cbt-builder" },
-  { label: "Requests", icon: ClipboardCheck, to: "/admin/requests" },
-  { label: "Activity log", icon: ScrollText, to: "/admin/activity-log" },
-  { label: "Payments & Subscription", icon: Wallet, to: "/admin/payments" },
-  { label: "Announcements", icon: Megaphone, to: "/admin/announcements" },
-  { label: "News desk", icon: Newspaper, to: "/news/desk" },
-  { label: "Secretariat", icon: Feather, to: "/secretariat" },
-  { label: "Settings", icon: Settings, to: "/admin/settings" },
+ {section:'Overview',label:'Dashboard',icon:LayoutDashboard,to:'/admin'},
+ {label:'Staff HQ',icon:MessageSquare,to:'/admin/staff-chat'},
+ {label:'Responsibilities',icon:ClipboardCheck,to:'/admin/responsibilities'},
+ {section:'People & access',label:'Users',icon:Users,to:'/admin/users'},
+ {label:'Staff',icon:UserCog,to:'/admin/staff'},
+ {label:'Staff access',icon:ShieldCheck,to:'/admin/access'},
+ {label:'Aspirants',icon:Compass,to:'/admin/aspirants'},
+ {label:'Aspirant Houses',icon:Building2,to:'/admin/houses'},
+ {section:'Learning & content',label:'Dashboard board',icon:GalleryHorizontalEnd,to:'/admin/board'},
+ {label:'Documents',icon:FileText,to:'/admin/documents'},
+ {label:'Document Center',icon:FolderArchive,to:'/admin/files'},
+ {label:'Academics',icon:GraduationCap,to:'/admin/academics'},
+ {label:'Course import',icon:BookOpen,to:'/admin/courses'},
+ {label:'UTME bank',icon:ClipboardList,to:'/admin/utme-bank'},
+ {label:'CBT Builder',icon:ClipboardList,to:'/admin/cbt-builder'},
+ {label:'Announcements',icon:Megaphone,to:'/admin/announcements'},
+ {label:'Dept Feeds',icon:Megaphone,to:'/admin/feeds'},
+ {section:'Revenue',label:'Payments & Subscription',icon:Wallet,to:'/admin/payments'},
+ {label:'Access cards',icon:Wallet,to:'/admin/access-cards'},
+ {label:'Feature access',icon:ShieldCheck,to:'/admin/feature-access'},
+ {section:'Operations',label:'Requests',icon:ClipboardCheck,to:'/admin/requests'},
+ {label:'Notifications',icon:Bell,to:'/admin/notifications'},
+ {label:'Activity',icon:ScrollText,to:'/admin/activity'},
+ {label:'Governance',icon:UserCog,to:'/admin/governance'},
+ {label:'Audit Log',icon:ScrollText,to:'/admin/audit-log'},
+ {label:'Activity log',icon:ScrollText,to:'/admin/activity-log'},
+ {label:'News desk',icon:Newspaper,to:'/news/desk'},
+ {label:'Secretariat',icon:Feather,to:'/secretariat'},
+ {label:'Settings',icon:Settings,to:'/admin/settings'},
 ];
 
 export default function Sidebar({ onNavigate }) {
-  const { isDark } = useTheme();
   const location = useLocation();
+  const aside = useRef(null);
+  useEffect(()=>{
+    const active=aside.current?.querySelector('[aria-current="page"]');
+    if(active&&aside.current){const parent=aside.current;const top=active.offsetTop;if(top<parent.scrollTop||top+active.offsetHeight>parent.scrollTop+parent.clientHeight)parent.scrollTop=Math.max(0,top-parent.clientHeight*.35);}
+  },[location.pathname]);
   const navigate = useNavigate();
   const { logout } = useAuth();
 
@@ -74,19 +80,20 @@ export default function Sidebar({ onNavigate }) {
   }
 
   return (
-    <aside className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
+    <aside ref={aside} className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
       <div className="px-3 pb-6">
-        <img src={isDark ? "/brand/logo-horizontal-reversed.png" : "/brand/logo-horizontal.png"} alt="Academicall" className="h-[22px] w-auto" />
+        <img src="/brand/logo-horizontal-reversed.png" alt="Academicall" className="h-[22px] w-auto" />
       </div>
 
       <nav className="flex-1 space-y-1">
-        {NAV_ITEMS.map(({ label, icon: Icon, to }) => {
+        {NAV_ITEMS.map(({ label, icon: Icon, to, section }) => {
           const isActive =
             to === "/admin"
               ? location.pathname === "/admin"
-              : location.pathname.startsWith(to);
+              : location.pathname === to || location.pathname.startsWith(to + "/");
           return (
-            <button
+            <Fragment key={to}>{section && <p className="sidebar-section-label">{section}</p>}<button
+              aria-current={isActive ? "page" : undefined}
               key={label}
               type="button"
               onClick={() => go(to)}
@@ -98,7 +105,7 @@ export default function Sidebar({ onNavigate }) {
             >
               <Icon size={17} strokeWidth={1.7} />
               <span className="text-left leading-tight">{label}</span>
-            </button>
+            </button></Fragment>
           );
         })}
       </nav>

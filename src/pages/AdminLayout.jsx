@@ -8,7 +8,7 @@ export default function AdminLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-bg-app">
+    <div className="upgrade-admin dark flex min-h-screen bg-bg-app">
       <div className="sticky top-0 hidden h-screen lg:flex">
         <Sidebar onNavigate={() => setMobileNavOpen(false)} />
       </div>

@@ -41,7 +41,7 @@ function levelsMatch(first: unknown, second: unknown) {
 }
 export async function listClassEvents(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ error: "Unauthenticated" });
-  const isStaff = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const isStaff = ["admin", "manager", "support", "editor"].includes(req.user.role);
   const user = isStaff ? null : await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true, department: true, program: true, faculty: true, level: true, courseRepMeta: true } });
   const meta = user?.courseRepMeta as { department?: string; program?: string; level?: string; faculty?: string } | null;
   const scope = user?.role === "courseRep" ? meta?.program : user?.program;
@@ -76,7 +76,7 @@ export async function listClassEvents(req: Request, res: Response) {
 }
 export async function createClassEvent(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ error: "Unauthenticated" });
-  if (!["admin", "alphaAgent", "agent", "courseRep"].includes(req.user.role)) {
+  if (!["admin", "manager", "support", "courseRep"].includes(req.user.role)) {
     return res.status(403).json({ error: "Only Course Reps and staff can schedule class events" });
   }
   try {
@@ -115,7 +115,7 @@ export async function updateClassEvent(req: Request, res: Response) {
 }
 export async function deleteClassEvent(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ error: "Unauthenticated" });
-  const canDeleteAny = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const canDeleteAny = ["admin", "manager", "support", "editor"].includes(req.user.role);
   const result = await prisma.classEvent.deleteMany({ where: { id: String(req.params.id), ...(canDeleteAny ? {} : { createdBy: req.user.id }) } });
   if (!result.count) return res.status(404).json({ error: "Class event not found" });
   res.status(204).send();
@@ -180,7 +180,7 @@ const postSchema = z.object({ title: z.string().optional(), body: z.string().opt
 export async function listFeedPosts(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ error: "Unauthenticated" });
   const kind = String(req.params.kind);
-  const isStaff = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const isStaff = ["admin", "manager", "support", "editor"].includes(req.user.role);
   const current = isStaff ? null : await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true, department: true, program: true, level: true, courseRepMeta: true } });
   const meta = current?.courseRepMeta as { department?: string; program?: string; level?: string } | null;
   const scope = current?.role === "courseRep" ? meta?.program : current?.program;
@@ -210,7 +210,7 @@ export async function listFeedPosts(req: Request, res: Response) {
 }
 export async function createFeedPost(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ error: "Unauthenticated" });
-  if (!["admin", "alphaAgent", "agent", "courseRep"].includes(req.user.role)) return res.status(403).json({ error: "Insufficient permissions to create feed posts" });
+  if (!["admin", "manager", "support", "courseRep"].includes(req.user.role)) return res.status(403).json({ error: "Insufficient permissions to create feed posts" });
   try {
     const body = postSchema.parse(req.body);
     const targetScope = String(body.program || "").trim();
@@ -261,7 +261,7 @@ export async function deleteMaterialSave(req: Request, res: Response) {
 }
 export async function deleteFeedPost(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ error: "Unauthenticated" });
-  const canDeleteAny = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const canDeleteAny = ["admin", "manager", "support", "editor"].includes(req.user.role);
   const result = await prisma.feedPost.deleteMany({ where: { id: String(req.params.id), ...(canDeleteAny ? {} : { authorId: req.user.id }) } });
   if (!result.count) return res.status(404).json({ error: "Post not found" });
   res.status(204).send();

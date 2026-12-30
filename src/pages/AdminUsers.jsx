@@ -18,11 +18,11 @@ const GROUPS = [
   { id: "courseReps", label: "Course Reps" },
   { id: "news", label: "News" },
   { id: "secretaries", label: "Secretaries" },
-  { id: "agents", label: "Agents" },
+  { id: "staff", label: "Staff" },
   { id: "admins", label: "Admins" },
   { id: "all", label: "Everyone" },
 ];
-const RANK = { admin: 4, alphaAgent: 3, agent: 2 };
+const RANK = { admin: 4, manager: 3, support: 2, editor: 2 };
 const rank = (r) => RANK[r] || 1;
 
 function timeAgo(d) {
@@ -45,7 +45,7 @@ export default function AdminUsers() {
   const { user: me, profile } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const base = location.pathname.startsWith("/agent") ? "/agent" : "/admin";
+  const base = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
   const [params, setParams] = useState({ group: "students", page: 1, pageSize: 25, sort: "createdAt", dir: "desc", q: "", status: "", plan: "", level: "", department: "" });
   const [data, setData] = useState({ users: [], total: 0, counts: {} });
   const [loading, setLoading] = useState(true);
@@ -174,7 +174,7 @@ export default function AdminUsers() {
                     </td>
                     <td>
                       <div className="flex flex-wrap gap-1">
-                        <span className={`acx-chip-sm ${u.role === "admin" ? "is-danger" : u.role === "alphaAgent" || u.role === "agent" ? "is-lemon" : u.role === "courseRep" ? "is-aqua" : ""}`}>{ROLE_LABELS[u.role] || "Student"}</span>
+                        <span className={`acx-chip-sm ${u.role === "admin" ? "is-danger" : u.role === "manager" || u.role === "support" ? "is-lemon" : u.role === "courseRep" ? "is-aqua" : ""}`}>{ROLE_LABELS[u.role] || "Student"}</span>
                         {(u.staffTags || []).includes("news") && <span className="acx-chip-sm" title="News duty"><Newspaper size={10} /> News</span>}
                         {(u.staffTags || []).includes("secretary") && <span className="acx-chip-sm" title="Secretary duty"><Feather size={10} /> Sec.</span>}
                         {u.plan && u.plan !== "free" && <span className="acx-chip-sm is-aqua">{u.plan === "annual" ? "Annual" : "Pro"}</span>}

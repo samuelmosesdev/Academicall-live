@@ -11,7 +11,7 @@ function normalizeLevel(value: unknown) {
 
 async function canReview(req: Request, membership: { department: string; level: string | null }) {
   if (!req.user) return false;
-  if (["admin", "alphaAgent", "agent"].includes(req.user.role)) return true;
+  if (["admin", "manager", "support", "editor"].includes(req.user.role)) return true;
   if (req.user.role !== "courseRep") return false;
   const reviewer = await prisma.user.findUnique({ where: { id: req.user.id }, select: { department: true, program: true, courseRepMeta: true } });
   const meta = reviewer?.courseRepMeta as { program?: string; level?: string } | null;
@@ -53,7 +53,7 @@ export async function listMembers(req: Request, res: Response) {
   const assignedProgram = current?.role === "courseRep"
     ? String((current.courseRepMeta as { program?: string } | null)?.program || "")
     : "";
-  if (!current || (!["admin", "alphaAgent", "agent", "courseRep"].includes(current.role))) return res.status(403).json({ error: "Forbidden" });
+  if (!current || (!["admin", "manager", "support", "courseRep"].includes(current.role))) return res.status(403).json({ error: "Forbidden" });
   if (current.role === "courseRep" && requestedProgram && requestedProgram.toLowerCase() !== assignedProgram.toLowerCase()) return res.status(403).json({ error: "Wrong program scope" });
   const program = current.role === "courseRep" ? assignedProgram : requestedProgram;
   if (!program) return res.status(400).json({ error: "Program is required" });
