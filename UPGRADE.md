@@ -229,7 +229,7 @@ not introduce a motion library. Hold duration is retained as action confirmation
 
 - `npm install`, frontend production build, backend `npm ci`, Prisma generation
   and TypeScript build passed.
-- Root tests: 12 passed. Pages function metadata tests: 3 passed.
+- Root tests: 15 passed. Pages function metadata tests: 3 passed.
 - Upgrade PostgreSQL/API suite: 8 passed (private catalog, quantity rejection,
   paid/disabled enforcement, purchaser binding, concurrent/idempotent redemption,
   expiry/revocation, roles, analytics and notification preferences).
@@ -248,10 +248,20 @@ not introduce a motion library. Hold duration is retained as action confirmation
   delivery were not run. Practice scoring remains the existing client-scored
   practice system and is not a certified high-stakes examination service.
 
-For live smoke tests, configure Firebase in hosting, provide the deployed frontend
-and API URLs, and make an authorised test account available through the normal
-secure account flow. The matching API branch is pushed and all deliverable source is also preserved
-under `backend/` in the main branch.
+The upgraded API and frontend were deployed on 30 December 2026. Production
+frontend: `https://academicall.site`; API:
+`https://academicall-api-1.onrender.com/api/v1`. The API service now builds
+`Academicall-api` branch `comma/8162840576` at `08db01b`. Both staff/access migrations
+completed on production without reset, content deletion or seeding. Frontend
+source `6305647` was published to the Pages production target; Git main was not
+merged. See [live QA and deployment evidence](docs/LIVE-QA.md).
+
+Real student desktop/mobile checks passed, including private UTME catalog,
+quantity-override rejection, admin permission denial, reading and timetable.
+Actual FCM delivery still needs Firebase web/VAPID configuration and the API
+service account; the disabled state works until these are supplied. Production
+Paystack transactions, email/R2 writes and Android compilation were not exercised.
+The matching API is also preserved under `backend/` in the main repository.
 
 ## Delivery artifacts
 
