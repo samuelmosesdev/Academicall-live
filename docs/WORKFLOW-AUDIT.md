@@ -53,7 +53,7 @@ Local validation before deployment: frontend and deployment-source TypeScript bu
 ## Production result
 
 - API code `0cdbe18`, Render release `dep-dcqh3orncjis739c7550` is live at `https://academicall-api-1.onrender.com/api/v1`.
-- Frontend code `3f72860` (main cleanup `c8b37f3`), Pages release `59ddb587` is live at `https://academicall.site`. Chromium confirms `/assets/index-yRUSBVly.js`, matching the credential-configured production build.
+- Frontend code `f44d853` (main cleanup `c8b37f3`, filter recovery `3f72860`), Pages release `d081ced3` is live at `https://academicall.site`. Chromium confirms `/assets/index-DPaNzA2T.js`, matching the credential-configured production build.
 - Practice was restored through a narrow audited configuration update; `practice.start` remains free. The 60-question bank loads with 200; the navigation is visible, two existing course sets can be opened and a real live question session starts without submitting an attempt.
 - The real account's default programme filter did not match the existing bank's department labels. Added a one-click “View all available sets” action for eligible accounts and honest empty-state guidance; free-plan programme restrictions remain. No bank metadata was relabelled or scope widened.
 - Live health, policies, documents, timetable and generated-quiz reads return 200. Retired material approval endpoints and CGPA reads return 404. The course-rep/student-side account receives 403 from the real `/users` staff endpoint (the unregistered `/admin/users` path is not a permissions test).
@@ -62,4 +62,6 @@ Local validation before deployment: frontend and deployment-source TypeScript bu
 - Admin and rep mutation workflows were tested with the real local API/PostgreSQL fixture, including direct deletion/recovery and policy changes. Production content mutations were deliberately avoided. A fresh production admin MFA session was not opened in this pass; authenticated live UI verification used the provided student-side course-rep account.
 - Validation totals: 44 automated checks passed (15 root, 3 Pages, 15 API workflow, 11 smoke/realtime); one Redis check skipped. Frontend, API and Pages worker builds pass. Existing bundle-size warnings remain.
 
-Evidence attached to the task: `audit-admin-documents-local.png`, `audit-practice-final-live.png`, `audit-practice-session-live.png`, `audit-practice-mobile-live.png`.
+Evidence attached to the task: `audit-admin-documents-local.png`, `audit-practice-final-live.png`, `audit-practice-session-live.png`, `audit-practice-mobile-final-live.png`.
+
+Final mobile session check confirms the deployed scroll reset (`scrollY=0`), absence of the false autosave badge and no horizontal overflow. The shell swipe gesture stays inside Practice.
