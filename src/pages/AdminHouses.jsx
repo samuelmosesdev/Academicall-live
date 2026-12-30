@@ -125,7 +125,7 @@ function HouseDrawer({ house, onClose, onChanged, canLead, canManage }) {
         </div>
 
         <section className="acx-card">
-          <header className="acx-card-head"><div><h3>House Leaders</h3><p>Students or agents. They start threads, pin, mention and manage members.</p></div></header>
+          <header className="acx-card-head"><div><h3>House Leaders</h3><p>Students or staff. They start threads, pin, mention and manage members.</p></div></header>
           <div className="space-y-2">
             {house.leaders.map((l) => (
               <div key={l.id} className="flex items-center gap-2.5">
@@ -140,7 +140,7 @@ function HouseDrawer({ house, onClose, onChanged, canLead, canManage }) {
             <div className="mt-4">
               <label className="relative block">
                 <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a leader: search students or agents" className="acx-input pl-9" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a leader: search students or staff" className="acx-input pl-9" />
               </label>
               {searching && <p className="mt-2 text-xs text-text-muted">Searching…</p>}
               <div className="mt-1 space-y-1">

@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { usersApi } from "../lib/api";
 
 /**
- * Loads students, course reps, and agents for the Admin Users page.
+ * Loads students, course reps, and staff for the Admin Users page.
  * (Previously only role == "user", so Course Reps disappeared after assignment.)
  */
 export function useAdminUsers() {
@@ -37,7 +37,7 @@ export function useAdminUsers() {
     // Firestore "in" supports up to 30 values.
     const q = query(
       collection(db, "users"),
-      where("role", "in", ["user", "courseRep", "newsAgent", "agent", "alphaAgent"]),
+      where("role", "in", ["user", "courseRep", "newsAgent", "support", "manager"]),
       limit(500)
     );
 
@@ -72,8 +72,8 @@ export function useAdminUsers() {
                   r === "user" ||
                   r === "courseRep" ||
                   r === "newsAgent" ||
-                  r === "agent" ||
-                  r === "alphaAgent"
+                  r === "support" ||
+                  r === "manager"
                 );
               });
             list.sort(

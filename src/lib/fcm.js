@@ -1,101 +1,33 @@
-import { getToken, onMessage } from "firebase/messaging";
-import { messaging } from "../firebase/config";
-import { api, notificationsApi, usersApi } from "./api";
-
-const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY;
-
-// Keep the same token from being re-registered in a single browser session.
-const writtenTokens = new Set();
-
-async function persistFcmTokenViaApi(uid, token) {
-  const payload = { uid, token, platform: "web" };
-  const candidates = [
-    () => usersApi.updateMe({ fcmToken: token, fcmTokenPlatform: "web" }),
-    () => usersApi.updateMe({ deviceToken: token, devicePlatform: "web" }),
-    () => notificationsApi.registerDeviceToken({ uid, token, platform: "web" }),
-    () => notificationsApi.registerFcmToken({ uid, token, platform: "web" }),
-    () => api("/users/me/device-token", { method: "POST", body: payload }),
-    () => api("/users/me/fcm-token", { method: "POST", body: payload }),
-    () => api("/notifications/device-token", { method: "POST", body: payload }),
-    () => api("/notifications/fcm-token", { method: "POST", body: payload }),
-  ];
-
-  let lastError = null;
-
-  for (const candidate of candidates) {
-    try {
-      const response = await candidate();
-      if (response && response.ok !== false) {
-        return true;
-      }
-    } catch (err) {
-      lastError = err;
-    }
-  }
-
-  console.warn("FCM token API registration failed:", lastError || "unknown error");
-  return false;
+import { getToken, onMessage, deleteToken } from 'firebase/messaging';
+import { messagingReady, firebaseConfig, isConfigured } from '../firebase/config';
+import { api } from './api';
+const VAPID_KEY=import.meta.env.VITE_FIREBASE_VAPID_KEY;
+let currentToken=null;
+export const pushAvailable=()=>isConfigured&&!!VAPID_KEY&&typeof Notification!=='undefined'&&'serviceWorker' in navigator;
+/** Only an explicit settings-button action can request browser permission. */
+export async function registerFcmToken(uid,{requestPermission=false}={}){
+ if(!uid||!pushAvailable())return null;
+ if(Notification.permission!=='granted'){
+   if(!requestPermission)return null;
+   if(await Notification.requestPermission()!=='granted')return null;
+ }
+ const messaging=await messagingReady;if(!messaging)return null;
+ const config=encodeURIComponent(JSON.stringify(firebaseConfig));
+ const registration=await navigator.serviceWorker.register(`/firebase-messaging-sw.js?config=${config}`);
+ const token=await getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:registration});
+ if(!token)return null;
+ const result=await api('/me/devices',{method:'POST',body:{token,platform:'web'}});
+ if(result.pushReady===false)throw new Error('Notifications are awaiting server configuration. Your preference is saved.');
+ currentToken=token;return token;
 }
-
-/**
- * Ask for permission and save the device token via the app API instead of
- * writing to Firestore directly, which can trigger churn and quota leaks.
- */
-export async function registerFcmToken(uid) {
-  if (!messaging || !uid || !VAPID_KEY) {
-    console.warn("FCM not available");
-    return null;
-  }
-
-  try {
-    if (typeof Notification === "undefined") {
-      console.warn("Browser notifications are not supported in this environment.");
-      return null;
-    }
-
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") {
-      console.log("Notification permission denied");
-      return null;
-    }
-
-    const registration = await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js"
-    );
-
-    const token = await getToken(messaging, {
-      vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration,
-    });
-
-    if (!token) return null;
-
-    const tokenKey = `${uid}:${token}`;
-    if (writtenTokens.has(tokenKey)) {
-      return token;
-    }
-
-    const stored = await persistFcmTokenViaApi(uid, token);
-    if (stored) {
-      writtenTokens.add(tokenKey);
-      console.log("FCM token saved via API");
-    }
-
-    return token;
-  } catch (err) {
-    console.error("FCM registration error:", err);
-    return null;
-  }
+export async function unregisterFcmToken(){
+ const messaging=await messagingReady;
+ if(currentToken)await api('/me/devices',{method:'DELETE',body:{token:currentToken}});
+ if(messaging)await deleteToken(messaging);
+ currentToken=null;
 }
-
-/**
- * Listen for messages while the app is open (foreground)
- */
-export function listenForForegroundMessages(onReceive) {
-  if (!messaging) return () => {};
-
-  return onMessage(messaging, (payload) => {
-    console.log("Foreground message received:", payload);
-    if (onReceive) onReceive(payload);
-  });
+export function listenForForegroundMessages(onReceive){
+ let stopped=false,unsubscribe=()=>{};
+ messagingReady.then(messaging=>{if(messaging&&!stopped)unsubscribe=onMessage(messaging,onReceive);});
+ return ()=>{stopped=true;unsubscribe();};
 }

@@ -19,7 +19,7 @@ function countdown(date, now) {
 
 /**
  * Dashboard opener: the curated board on the left (messages, images or slides chosen by
- * admins / agents with the "Dashboard board" permission) and a slimmer lemon
+ * admins / staff with the "Dashboard board" permission) and a slimmer lemon
  * "Lecture update" card on the right: next lecture + recent changes.
  */
 export default function DashboardHero({ profile, firstName }) {

@@ -58,7 +58,7 @@ export const DEFAULT_PLANS = [
 
 export function isPro(profile) {
   if (!profile) return false;
-  if (profile.role === "admin" || profile.role === "agent" || profile.role === "alphaAgent" || profile.role === "courseRep") return true;
+  if (profile.role === "admin" || profile.role === "support" || profile.role === "manager" || profile.role === "courseRep") return true;
   const plan = (profile.plan || profile.subscription || "free").toLowerCase();
   if (plan === "pro" || plan === "premium" || plan === "paid" || plan === "annual") return true;
   if (profile.subscriptionExpiresAt?.toDate) {

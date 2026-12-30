@@ -1,0 +1,70 @@
+{
+  "name": "academicall-api",
+  "version": "1.0.0",
+  "description": "API-first backend for Academicall / UofA Readers \u2014 PostgreSQL + Express + Prisma",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "tsc",
+    "start": "prisma migrate deploy && node dist/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "db:push": "prisma db push",
+    "db:seed": "ts-node prisma/seed.ts",
+    "migrate:firestore": "node scripts/migrate-firestore-to-postgres.mjs",
+    "db:seed:institutions": "ts-node src/scripts/seedInstitutions.ts",
+    "data:institutions": "python3 scripts/build-institutions-data.py",
+    "test:integration": "npm run build && node tests/integration.test.mjs",
+    "test:local": "cross-env-shell DATABASE_URL=postgresql://postgres:test@127.0.0.1:55432/academicall_test \"npx prisma migrate deploy && npm run db:seed:institutions && npm run db:seed:curricula && npm run test:integration\"",
+    "db:seed:curricula": "ts-node src/scripts/seedCurricula.ts",
+    "test:smoke": "npm run build && node --test --test-concurrency=1 tests/smoke.test.mjs tests/realtime.test.cjs",
+    "security:rekey-two-factor": "node scripts/rekey-two-factor.mjs"
+  },
+  "keywords": [
+    "api",
+    "express",
+    "prisma",
+    "postgresql",
+    "academicall"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1156.0",
+    "@aws-sdk/s3-request-presigner": "^3.1156.0",
+    "@prisma/client": "^6.5.0",
+    "@resvg/resvg-js": "2.6",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.3",
+    "google-auth-library": "^11.0.2",
+    "helmet": "^8.0.0",
+    "ioredis": "^6.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "prisma": "^6.5.0",
+    "satori": "^0.12.2",
+    "sharp": "^0.33.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^22.13.10",
+    "cross-env": "^7.0.3",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

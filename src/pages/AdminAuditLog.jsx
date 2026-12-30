@@ -8,7 +8,7 @@ export default function AdminAuditLog() {
   useEffect(() => {
     activityApi.list("limit=200").then((response) => {
       const activities = response.activities || response.activity || response || [];
-      setRows(activities.filter((item) => /role|suspend|password|revert|delete|agent|login/i.test(item.action || "")));
+      setRows(activities.filter((item) => /role|suspend|password|revert|delete|staffMember|login/i.test(item.action || "")));
     }).catch(() => setRows([])).finally(() => setLoading(false));
   }, []);
 

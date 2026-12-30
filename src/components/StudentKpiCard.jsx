@@ -12,13 +12,14 @@ const ACCENTS = {
 };
 
 export default function StudentKpiCard({ icon: Icon, value, label, accent = "teal", subtitle, circular = false }) {
+  const loading = value === "--";
   const a = ACCENTS[accent] || ACCENTS.teal;
 
   if (circular) {
     return (
       <div className="card-stitch flex min-w-[140px] flex-1 flex-col items-center justify-center p-6 text-center sm:min-w-0">
         <span className={`flex h-12 w-12 items-center justify-center rounded-full ${a.soft}`}>{Icon && <Icon size={19} strokeWidth={1.8} />}</span>
-        <p className="mt-3 whitespace-pre-line text-sm font-semibold text-text-primary">{value}</p>
+        <p className="mt-3 whitespace-pre-line text-sm font-semibold text-text-primary">{loading ? <span aria-label="Loading statistic" className="upgrade-skeleton inline-block h-10 w-16"/> : <span className="upgrade-page" key={value}>{value}</span>}</p>
         {label && <p className="eyebrow mt-1 text-text-muted">{label}</p>}
       </div>
     );
@@ -37,7 +38,7 @@ export default function StudentKpiCard({ icon: Icon, value, label, accent = "tea
           </span>
         )}
       </div>
-      <p className="num mt-6 text-[2.5rem] font-light leading-none text-text-primary">{value}</p>
+      <p className="num mt-6 text-[2.5rem] font-light leading-none text-text-primary">{loading ? <span aria-label="Loading statistic" className="upgrade-skeleton inline-block h-10 w-16"/> : <span className="upgrade-page" key={value}>{value}</span>}</p>
       {subtitle && <p className="mt-2 text-xs text-text-muted">{subtitle}</p>}
     </div>
   );

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate, requireAdmin, requireStaff, requireStaffOrCourseRep, requireAdminOrAlpha } from "../middleware/auth";
+import { authenticate, requireAdmin, requireStaff, requireStaffOrCourseRep, requireAdminOrManager } from "../middleware/auth";
 import * as authCtrl from "../controllers/auth.controller";
 import * as usersCtrl from "../controllers/users.controller";
 import * as docsCtrl from "../controllers/documents.controller";
@@ -38,10 +38,10 @@ router.post("/auth/verification/verify", authenticate, authCtrl.verifyEmail);
 router.get("/users/me", authenticate, authCtrl.me);
 router.patch("/users/me", authenticate, usersCtrl.updateMe);
 router.get("/users", authenticate, requireStaff, usersCtrl.listUsers);
-router.post("/users/agents", authenticate, requireAdmin, usersCtrl.createAgent);
+router.post("/users/staff", authenticate, requireAdmin, usersCtrl.createStaff);
 router.get("/users/course-rep-status", authenticate, usersCtrl.courseRepStatus);
 router.get("/users/:id", authenticate, requireStaff, usersCtrl.getUser);
-router.patch("/users/:id", authenticate, requireAdminOrAlpha, usersCtrl.adminUpdateUser);
+router.patch("/users/:id", authenticate, requireAdminOrManager, usersCtrl.adminUpdateUser);
 router.post("/users/:id/reset-password", authenticate, requireAdmin, usersCtrl.adminResetPassword);
 router.delete("/users/:id", authenticate, requireAdmin, usersCtrl.deleteUser);
 

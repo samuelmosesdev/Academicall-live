@@ -5,7 +5,7 @@ import { getMessaging, isSupported } from "firebase/messaging";
 // Auth and Firestore were removed as part of retiring hybrid auth — the
 // Academicall API + Postgres is the single source of truth for accounts
 // and data. See src/context/AuthContext.jsx for the API-based auth flow.
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
@@ -14,7 +14,7 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
+export const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 
 export let app = null;
 export let messaging = null;
@@ -27,14 +27,16 @@ export let messaging = null;
 export const auth = null;
 export const db = null;
 
+export let messagingReady = Promise.resolve(null);
 if (isConfigured) {
   try {
     app = initializeApp(firebaseConfig);
-    isSupported().then((supported) => {
+    messagingReady = isSupported().then((supported) => {
       if (supported) {
         messaging = getMessaging(app);
       }
-    });
+      return messaging;
+    }).catch(()=>null);
   } catch (err) {
     console.warn("[firebase] init skipped:", err?.message || err);
   }

@@ -7,7 +7,7 @@ export async function listDocuments(req: Request, res: Response) {
   const courseId = req.query.courseId as string | undefined;
   const q = req.query.q as string | undefined;
 
-  const isAdminView = req.user && ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const isAdminView = req.user && ["admin", "manager", "support", "editor"].includes(req.user.role);
   const documents = await prisma.document.findMany({
     where: {
       ...(isAdminView ? {} : { status: "approved" }),
@@ -28,7 +28,7 @@ export async function listDocuments(req: Request, res: Response) {
 }
 
 export async function approveDocument(req: Request, res: Response) {
-  if (!req.user || !["admin", "alphaAgent", "agent"].includes(req.user.role)) return res.status(403).json({ error: "Forbidden" });
+  if (!req.user || !["admin", "manager", "support", "editor"].includes(req.user.role)) return res.status(403).json({ error: "Forbidden" });
   const status = z.enum(["approved", "rejected"]).parse(req.body?.status || "approved");
   const document = await prisma.document.update({ where: { id: String(req.params.id) }, data: { status } });
   res.json({ document });
@@ -78,7 +78,7 @@ export async function createDocument(req: Request, res: Response) {
 
   try {
     const body = createSchema.parse(req.body);
-    const isStaff = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+    const isStaff = ["admin", "manager", "support", "editor"].includes(req.user.role);
     const isCourseRep = req.user.role === "courseRep";
     if (!isStaff && !isCourseRep) return res.status(403).json({ error: "Only staff and Course Reps can upload materials" });
     if (isCourseRep) {
@@ -125,7 +125,7 @@ export async function updateDocument(req: Request, res: Response) {
   if (!existing) return res.status(404).json({ error: "Document not found" });
 
   // owner or staff
-  const isStaff = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const isStaff = ["admin", "manager", "support", "editor"].includes(req.user.role);
   if (existing.uploadedById !== req.user.id && !isStaff) {
     return res.status(403).json({ error: "Forbidden" });
   }
@@ -144,7 +144,7 @@ export async function deleteDocument(req: Request, res: Response) {
   const existing = await prisma.document.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Document not found" });
 
-  const isStaff = ["admin", "alphaAgent", "agent"].includes(req.user.role);
+  const isStaff = ["admin", "manager", "support", "editor"].includes(req.user.role);
   if (existing.uploadedById !== req.user.id && !isStaff) {
     return res.status(403).json({ error: "Forbidden" });
   }

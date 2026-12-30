@@ -5,9 +5,9 @@ import { accessApi } from "../../lib/staffApi";
 import { can, ROLE_LABELS } from "../../lib/roles";
 import { notify } from "../../lib/dialogs";
 
-const RANK = { admin: 4, alphaAgent: 3, agent: 2 };
+const RANK = { admin: 4, manager: 3, support: 2, editor: 2 };
 const rank = (r) => RANK[r] || 1;
-const STAFF = ["admin", "alphaAgent", "agent"];
+const STAFF = ["admin", "manager", "support", "editor"];
 const EMPTY_TAGS = [];
 
 let catalogCache = null;
@@ -133,7 +133,7 @@ export default function AccessEditor({ person, viewer, onSaved, compact = false 
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-text-primary">{title}</p>
                   <p className="text-xs text-text-muted">{text}</p>
-                  {tag === "houseLeader" && on && can(viewer, "users.houseLeader") && <Link to={viewer?.role === "admin" ? "/admin/houses" : "/agent/houses"} className="mt-0.5 inline-block text-xs font-semibold text-accent">Choose houses →</Link>}
+                  {tag === "houseLeader" && on && can(viewer, "users.houseLeader") && <Link to={viewer?.role === "admin" ? "/admin/houses" : "/staff/houses"} className="mt-0.5 inline-block text-xs font-semibold text-accent">Choose houses →</Link>}
                 </div>
                 {!allowed && <Lock size={14} className="text-text-muted" aria-label="You can't change this" />}
                 <Switch on={on} disabled={!allowed || !!busy} onChange={(v) => duty(tag, v)} label={title} />

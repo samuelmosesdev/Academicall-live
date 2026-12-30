@@ -263,7 +263,7 @@ function Vaults() {
 export default function DocumentCenter() {
   const { profile } = useAuth();
   const location = useLocation();
-  const base = location.pathname.startsWith("/agent") ? "/agent" : "/admin";
+  const base = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
   const vaultAllowed = can(profile, "vault.recover");
   const [tab, setTab] = useState("materials");
   const [sum, setSum] = useState(null);

@@ -23,7 +23,7 @@ import { useStaffChatUnread } from "../hooks/useStaffChatUnread";
 import { useTheme } from "../context/ThemeContext";
 import { db } from "../firebase/config";
 import BackButton from "./BackButton";
-import { isAdmin, isAlpha } from "../lib/roles";
+import { isAdmin, isManager } from "../lib/roles";
 import { activityApi, usersApi } from "../lib/api";
 
 export default function Topbar({ search, onSearchChange, onMenu }) {
@@ -35,11 +35,11 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
   const [q, setQ] = useState(search || "");
   const [hits, setHits] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [agents, setAgents] = useState([]);
+  const [staff, setStaff] = useState([]);
   const [students, setStudents] = useState([]);
 
-  const canSearchPeople = isAdmin(profile) || isAlpha(profile);
-  const staffChatPath = profile?.role === "admin" ? "/admin/staff-chat" : "/agent/staff-chat";
+  const canSearchPeople = isAdmin(profile) || isManager(profile);
+  const staffChatPath = profile?.role === "admin" ? "/admin/staff-chat" : "/staff/staff-chat";
   const photo = profile?.photoUrl || profile?.avatarUrl || profile?.photoURL || null;
   const initials = (profile?.name || profile?.nickname || "A")
     .split(" ")
@@ -71,7 +71,7 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
       let alive = true;
       usersApi.list().then(({ users = [] }) => {
         if (!alive) return;
-        setAgents(users.filter((item) => ["agent", "alphaAgent"].includes(item.role)));
+        setStaff(users.filter((item) => ["support", "manager", "editor"].includes(item.role)));
         setStudents(users.filter((item) => ["user", "courseRep"].includes(item.role)));
       }).catch(() => {});
       return () => { alive = false; };
@@ -79,11 +79,11 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
     const unsubA = onSnapshot(
       query(
         collection(db, "users"),
-        where("role", "in", ["agent", "alphaAgent"]),
+        where("role", "in", ["support", "manager", "editor"]),
         limit(100)
       ),
-      (snap) => setAgents(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-      () => setAgents([])
+      (snap) => setStaff(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      () => setStaff([])
     );
     const unsubS = onSnapshot(
       query(collection(db, "users"), where("role", "in", ["user", "courseRep"]), limit(80)),
@@ -104,17 +104,17 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
       return;
     }
     const out = [];
-    agents.forEach((a) => {
+    staff.forEach((a) => {
       if (
         [a.name, a.email, a.uniqueId, a.id].some((f) =>
           String(f || "").toLowerCase().includes(term)
         )
       ) {
         out.push({
-          type: "agent",
+          type: "support",
           label: a.name || a.email,
           sub: a.email,
-          to: `/admin/agents/${a.id}`,
+          to: `/admin/staff/${a.id}`,
         });
       }
     });
@@ -147,7 +147,7 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
       }
     });
     setHits(out.slice(0, 12));
-  }, [q, agents, students, logs, canSearchPeople, onSearchChange]);
+  }, [q, staff, students, logs, canSearchPeople, onSearchChange]);
 
   async function handleLogout() {
     await logout();
@@ -155,7 +155,7 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
   }
 
   const profilePath =
-    profile?.role === "admin" ? "/admin/profile" : "/agent/profile";
+    profile?.role === "admin" ? "/admin/profile" : "/staff/profile";
 
   return (
     <header className="topbar-paper sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3 sm:px-8 lg:px-10">
@@ -236,7 +236,7 @@ export default function Topbar({ search, onSearchChange, onMenu }) {
           className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-bg-panel text-text-secondary hover:text-text-primary"
           aria-label="Notifications"
           onClick={() =>
-            navigate(profile?.role === "admin" ? "/admin" : "/agent")
+            navigate(profile?.role === "admin" ? "/admin" : "/staff")
           }
         >
           <Bell size={17} />

@@ -10,8 +10,9 @@ import { ROLE_LABELS, DUTY_LABELS } from "../lib/roles";
 
 const FILTERS = [
   { id: "all", label: "Everyone", test: () => true },
-  { id: "alphaAgent", label: "Alpha Agents", test: (p) => p.role === "alphaAgent" },
-  { id: "agent", label: "Agents", test: (p) => p.role === "agent" },
+  { id: "manager", label: "Managers", test: (p) => p.role === "manager" },
+  { id: "editor", label: "Content editors", test: (p) => p.role === "editor" },
+  { id: "support", label: "Support", test: (p) => p.role === "support" },
   { id: "news", label: "News", test: (p) => (p.staffTags || []).includes("news") },
   { id: "secretary", label: "Secretaries", test: (p) => (p.staffTags || []).includes("secretary") },
   { id: "admin", label: "Admins", test: (p) => p.role === "admin" },
@@ -27,7 +28,7 @@ function Avatar({ person, size = 36 }) {
 export default function AdminStaffAccess() {
   const { profile } = useAuth();
   const location = useLocation();
-  const base = location.pathname.startsWith("/agent") ? "/agent" : "/admin";
+  const base = location.pathname.startsWith("/staff") ? "/staff" : "/admin";
   const catalog = useAccessCatalog();
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,15 +91,15 @@ export default function AdminStaffAccess() {
     <div className="space-y-6 animate-fade-in">
       <PageHeader
         title="Staff access"
-        description="Choose what each agent can do, and who holds the News and Secretary duties. Admins always keep full control."
-        actions={<Link to={`${base}/agents`} className="acx-btn"><UserPlus size={15} /> Add an agent</Link>}
+        description="Choose what each staff member can do, and who holds the News and Secretary duties. Admins always keep full control."
+        actions={<Link to={`${base}/staff`} className="acx-btn"><UserPlus size={15} /> Add a staff member</Link>}
       />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          ["Alpha Agents", counts.alphaAgent, "Elevated staff"],
-          ["Agents", counts.agent, "Content & support"],
-          ["News Agents", counts.news, "Write Academicall News"],
+          ["Managers", counts.manager, "Elevated staff"],
+          ["Staff", counts.support, "Content & support"],
+          ["News Staff", counts.news, "Write Academicall News"],
           ["Secretaries", counts.secretary, "Run the Secretariat"],
         ].map(([label, n, hint]) => (
           <div key={label} className="acx-stat"><p className="acx-stat-n">{n}</p><p className="acx-stat-l">{label}</p><p className="acx-stat-h">{hint}</p></div>
@@ -178,14 +179,14 @@ export default function AdminStaffAccess() {
               <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><ShieldCheck size={16} className="text-accent" /> Role defaults at a glance</summary>
               <div className="mt-3 overflow-x-auto">
                 <table className="acx-matrix">
-                  <thead><tr><th>Permission</th><th>Admin</th><th>Alpha</th><th>Agent</th></tr></thead>
+                  <thead><tr><th>Permission</th><th>Admin</th><th>Manager</th><th>Support</th></tr></thead>
                   <tbody>
                     {staffRows.map((c) => (
                       <tr key={c.key}>
                         <td><span className="font-medium">{c.label}</span><span className="block text-xs text-text-muted">{c.group}</span></td>
                         <td>●</td>
-                        <td>{catalog.roleDefaults.alphaAgent?.includes(c.key) ? "●" : "–"}</td>
-                        <td>{catalog.roleDefaults.agent?.includes(c.key) ? "●" : "–"}</td>
+                        <td>{catalog.roleDefaults.manager?.includes(c.key) ? "●" : "–"}</td>
+                        <td>{catalog.roleDefaults.support?.includes(c.key) ? "●" : "–"}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -106,10 +106,10 @@ export default function Landing() {
               Lecture notes, class changes, practice tests and your course rep's updates — sorted by your department and level.
             </p>
             <div className="rise rise-3 mt-10 flex flex-wrap items-center justify-center gap-3">
-              <Link to={ctaPrimary} className="group inline-flex items-center gap-2 rounded-full bg-midnight px-7 py-4 text-[0.95rem] font-medium text-white transition hover:bg-midnight-2">
+              <Magnetic><Link to={ctaPrimary} className="group inline-flex items-center gap-2 rounded-full bg-midnight px-7 py-4 text-[0.95rem] font-medium text-white transition hover:bg-midnight-2">
                 {signedIn ? "Open dashboard" : "Create your free account"}
                 <ArrowRight size={17} className="transition group-hover:translate-x-0.5" />
-              </Link>
+              </Link></Magnetic>
               <a href="#product" className="inline-flex items-center gap-2 rounded-full px-6 py-4 text-[0.95rem] font-medium text-midnight/80 transition hover:text-midnight">
                 See how it works <ArrowUpRight size={16} />
               </a>
@@ -182,7 +182,7 @@ export default function Landing() {
             {[
               ["01", "Students", "Read, track your progress and test yourself before exams.", "bg-white"],
               ["02", "Course reps", "Schedule classes, share materials and reach the whole level.", "bg-lemon-soft"],
-              ["03", "Agents", "Review reports and recommend new course reps.", "bg-aqua-soft"],
+              ["03", "Staff", "Review reports and recommend new course reps.", "bg-aqua-soft"],
               ["04", "Admins", "Approve, moderate and keep the platform healthy.", "bg-violet-soft"],
             ].map(([n, t, d, bg]) => (
               <div key={t} className={`${bg} flex min-h-[15rem] flex-col justify-between rounded-[1.25rem] border border-midnight/[0.06] p-7`}>

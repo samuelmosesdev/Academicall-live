@@ -10,6 +10,13 @@ const THEMES = {
   aqua: { bg: "bg-aqua", text: "text-midnight", sub: "text-midnight/70", accent: "text-violet", btn: "bg-midnight text-aqua", shade: "from-aqua via-aqua/85 to-aqua/20" },
 };
 
+function BoardImage({ src, alt='', className='', contain=false, ...props }) {
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>setFailed(false),[src]);
+  if(!src||failed)return <div className="absolute inset-0 board-image-fallback" role={alt?'img':undefined} aria-label={alt||undefined}><span aria-hidden="true">✦</span></div>;
+  return <img {...props} src={src} alt={alt} loading="lazy" decoding="async" onError={()=>setFailed(true)} className={`${className} ${contain?'!object-contain':''}`} />;
+}
+
 export function SlideCta({ slide, className }) {
   if (!slide.ctaUrl || !slide.ctaLabel) return null;
   const inner = <>{slide.ctaLabel} <ArrowRight size={15} /></>;
@@ -22,7 +29,7 @@ export function SlideCta({ slide, className }) {
 export function Slide({ slide, background, greeting }) {
   if (greeting) return greeting;
   if (slide.kind === "image") {
-    const img = <img src={slide.imageUrl} alt={slide.title || ""} className="absolute inset-0 h-full w-full object-cover" />;
+    const img = <BoardImage contain src={slide.imageUrl} alt={slide.title || ""} className="absolute inset-0 h-full w-full object-cover" />;
     if (!slide.ctaUrl) return img;
     return slide.ctaUrl.startsWith("/")
       ? <Link to={slide.ctaUrl} aria-label={slide.title || "Open"} className="absolute inset-0">{img}</Link>
@@ -31,8 +38,8 @@ export function Slide({ slide, background, greeting }) {
   const t = THEMES[slide.theme] || THEMES.midnight;
   const bg = slide.imageUrl || background;
   return (
-    <div className={`absolute inset-0 ${t.bg}`}>
-      {bg && <img src={bg} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[80%_center] opacity-45" />}
+    <div className={`board-message relative min-h-[inherit] ${t.bg}`}>
+      {bg && <BoardImage src={bg} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[80%_center] opacity-45" />}
       <div className={`absolute inset-0 bg-gradient-to-r ${t.shade}`} />
       <div className={`relative flex h-full flex-col justify-end p-7 sm:p-10 ${t.text}`}>
         {slide.title && <h2 className="max-w-xl font-display text-[2rem] font-[360] leading-[1.04] tracking-[-0.03em] sm:text-[2.6rem]">{slide.title}</h2>}
@@ -44,7 +51,7 @@ export function Slide({ slide, background, greeting }) {
 }
 
 /**
- * The big board at the top of the student dashboard. Only admins and agents with the
+ * The big board at the top of the student dashboard. Only admins and staff with the
  * "Dashboard board" permission choose what it shows: text messages over a background,
  * or full-bleed designs with no text. With nothing curated it greets the student.
  */
@@ -75,8 +82,8 @@ export default function DashboardBoard({ profile, firstName, institution, meta, 
   useEffect(() => { if (i >= total) setI(0); }, [i, total]);
 
   const greeting = (
-    <div className="absolute inset-0 bg-midnight">
-      <img src={settings.backgroundUrl || "/images/campus/library-wide.webp"} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[80%_center] opacity-35" />
+    <div className="board-greeting relative min-h-[inherit] bg-midnight">
+      <BoardImage src={settings.backgroundUrl || "/images/campus/library-wide.webp"} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[80%_center] opacity-35" />
       <div className="absolute inset-0 bg-gradient-to-r from-midnight via-midnight/90 to-midnight/30" />
       <div className="relative flex h-full flex-col justify-center p-7 text-white sm:p-10">
         <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/85"><Building2 size={13} aria-hidden="true" />{institution}</p>
@@ -108,9 +115,9 @@ export default function DashboardBoard({ profile, firstName, institution, meta, 
       aria-roledescription="carousel"
     >
       {!board ? (
-        <div className="absolute inset-0 animate-pulse bg-midnight-2" />
+        <div className="absolute inset-0 upgrade-skeleton" />
       ) : (
-        <div key={current?.id} className="board-fade absolute inset-0">
+        <div key={current?.id} className="board-fade relative min-h-[inherit]">
           {current?.greeting ? greeting : <Slide slide={current} background={settings.backgroundUrl} />}
         </div>
       )}

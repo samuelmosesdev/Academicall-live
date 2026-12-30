@@ -20,7 +20,7 @@ import UserAvatar, { displayLabel, NameWithBadge } from "./UserAvatar";
  * Staff-wide department feed viewer.
  * - Sorted by newest first (pins ignored for staff)
  * - Filter by faculty / department
- * - Admin + Alpha can comment; regular agents view only
+ * - Admin + Alpha can comment; regular staff view only
  * - compact=true shows a short preview for dashboards
  */
 export default function StaffFeed({ compact = false, maxItems = 40 }) {
@@ -34,14 +34,14 @@ export default function StaffFeed({ compact = false, maxItems = 40 }) {
   const [busy, setBusy] = useState({});
 
   const canComment =
-    profile?.role === "admin" || profile?.role === "alphaAgent";
+    profile?.role === "admin" || profile?.role === "manager";
   const roleLabel =
-    profile?.role === "alphaAgent"
-      ? "Alpha Agent"
+    profile?.role === "manager"
+      ? "Manager"
       : profile?.role === "admin"
         ? "Admin"
-        : profile?.role === "agent"
-          ? "Agent"
+        : profile?.role === "support"
+          ? "Support"
           : "Staff";
 
   useEffect(() => {
@@ -144,7 +144,7 @@ export default function StaffFeed({ compact = false, maxItems = 40 }) {
           </h2>
           <p className="text-xs text-text-muted mt-0.5">
             Newest first across all departments
-            {!canComment && " · View only (Agents can’t comment)"}
+            {!canComment && " · View only (Staff can’t comment)"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -337,7 +337,7 @@ export default function StaffFeed({ compact = false, maxItems = 40 }) {
                       </div>
                     ) : (
                       <p className="text-xs text-text-muted pt-1">
-                        Viewing only — Alpha Agents and Admins can comment.
+                        Viewing only — Managers and Admins can comment.
                       </p>
                     )}
                   </div>

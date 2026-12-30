@@ -9,7 +9,7 @@ const typeFilters = [
   ["role", "Role Changes", "role"],
   ["security", "Security", "password|login|force_password"],
   ["user", "User Status", "suspend|reactivate|delete"],
-  ["agent", "Agent Actions", "agent"],
+  ["support", "Staff actions", "support"],
 ];
 
 function startOfToday() {

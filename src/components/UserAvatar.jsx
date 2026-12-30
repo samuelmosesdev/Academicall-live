@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from "react";
 
 /** Human-readable designation from role + plan */
 export function roleBadge(role, plan, subscription) {
-  if (role === "alphaAgent") return "Alpha Agent";
-  if (role === "agent") return "Agent";
+  if (role === "manager") return "Manager";
+  if (role === "support") return "Support";
   if (role === "admin") return "Admin";
   if (role === "courseRep") return "Course Rep";
   const pro =
@@ -114,9 +114,9 @@ export default function UserAvatar({
       ? "bg-lemon text-midnight border-lemon-deep/40"
       : designation === "Course Rep"
         ? "bg-aqua-soft text-aqua-deep border-aqua-deep/25 dark:bg-aqua/15 dark:text-aqua"
-        : designation === "Alpha Agent" || designation === "Admin"
+        : designation === "Manager" || designation === "Admin"
           ? "bg-teal-soft text-teal border-teal/30"
-          : designation === "Agent"
+          : designation === "Support"
             ? "bg-violet-soft text-violet border-violet/25 dark:bg-violet/20"
             : "bg-teal-soft text-teal border-teal/30";
 
@@ -228,9 +228,9 @@ export function NameWithBadge({
       ? "bg-lemon text-midnight"
       : designation === "Course Rep"
         ? "bg-aqua-soft text-aqua-deep dark:bg-aqua/15 dark:text-aqua"
-        : designation === "Alpha Agent" || designation === "Admin"
+        : designation === "Manager" || designation === "Admin"
           ? "bg-teal-soft text-teal"
-          : designation === "Agent"
+          : designation === "Support"
             ? "bg-violet-soft text-violet dark:bg-violet/20"
             : "";
 

@@ -37,8 +37,8 @@ export function ChiefReview({ onEdit }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[["Awaiting approval", c.review || 0, "is-lemon"], ["Published", c.published || 0, ""], ["Taken down", c.hidden || 0, ""], ["News Agents", `${data.agents}`, "is-ink"]].map(([k, v, cls]) => (
-          <div key={k} className={`acx-stat ${cls}`}><p className={`acx-stat-n ${cls === "is-ink" ? "text-white" : ""}`}>{v}</p><p className={`acx-stat-l ${cls === "is-ink" ? "text-white" : ""}`}>{k}</p>{k === "News Agents" && <p className="acx-stat-h text-white/60">{data.restricted} restricted · {data.suspended} suspended</p>}</div>
+        {[["Awaiting approval", c.review || 0, "is-lemon"], ["Published", c.published || 0, ""], ["Taken down", c.hidden || 0, ""], ["News Staff", `${data.staff}`, "is-ink"]].map(([k, v, cls]) => (
+          <div key={k} className={`acx-stat ${cls}`}><p className={`acx-stat-n ${cls === "is-ink" ? "text-white" : ""}`}>{v}</p><p className={`acx-stat-l ${cls === "is-ink" ? "text-white" : ""}`}>{k}</p>{k === "News Staff" && <p className="acx-stat-h text-white/60">{data.restricted} restricted · {data.suspended} suspended</p>}</div>
         ))}
       </div>
       {data.review.length === 0 && <p className="rounded-3xl border border-dashed border-border-strong bg-card-light px-6 py-12 text-center text-sm text-ink-muted">Nothing waiting. Stories from restricted writers land here before they go live.</p>}
@@ -115,8 +115,8 @@ export function ChiefNewsroom({ onEdit }) {
 
 /** Every News Agent: standing, output, and the controls to restrict, suspend or remove. */
 export function ChiefTeam() {
-  const [agents, setAgents] = useState(null);
-  const load = useCallback(() => chiefApi.agents().then((r) => setAgents(r.agents)).catch((e) => notify.error(e.message)), []);
+  const [staff, setStaff] = useState(null);
+  const load = useCallback(() => chiefApi.staff().then((r) => setStaff(r.staff)).catch((e) => notify.error(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
   async function standing(a, newsStatus) {
@@ -125,7 +125,7 @@ export function ChiefTeam() {
       reason = await appPrompt(newsStatus === "restricted" ? `Restrict ${a.name}? Their stories will need your approval. Reason (they see it):` : `Suspend ${a.name}? They can't write or publish. Reason (they see it):`, { confirmLabel: newsStatus === "restricted" ? "Restrict" : "Suspend", tone: newsStatus === "suspended" ? "danger" : undefined });
       if (reason === null) return;
     }
-    try { await chiefApi.setAgent(a.id, newsStatus, reason || null); notify.success(newsStatus === "active" ? "Full access restored" : newsStatus === "restricted" ? "Restricted: approval required" : "Suspended"); load(); }
+    try { await chiefApi.setStaffMember(a.id, newsStatus, reason || null); notify.success(newsStatus === "active" ? "Full access restored" : newsStatus === "restricted" ? "Restricted: approval required" : "Suspended"); load(); }
     catch (e) { notify.error(e.message); }
   }
   async function removeDuty(a) {
@@ -133,13 +133,13 @@ export function ChiefTeam() {
     try { await chiefApi.removeDuty(a.id); notify.success("Removed from the news team"); load(); } catch (e) { notify.error(e.message); }
   }
 
-  if (!agents) return <div className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div>;
+  if (!staff) return <div className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div>;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-ink-muted">Admins and Alpha Agents add new News Agents from Staff access. You manage how each one works here.</p>
-      {agents.length === 0 && <p className="rounded-3xl border border-dashed border-border-strong bg-card-light px-6 py-12 text-center text-sm text-ink-muted">No News Agents yet.</p>}
+      <p className="text-sm text-ink-muted">Admins and Managers add new News Staff from Staff access. You manage how each one works here.</p>
+      {staff.length === 0 && <p className="rounded-3xl border border-dashed border-border-strong bg-card-light px-6 py-12 text-center text-sm text-ink-muted">No News Staff yet.</p>}
       <div className="grid gap-3 lg:grid-cols-2">
-        {agents.map((a) => (
+        {staff.map((a) => (
           <div key={a.id} className="rounded-3xl border border-border-light bg-card-light p-4">
             <div className="flex items-start gap-3">
               {a.photoUrl ? <img src={a.photoUrl} alt="" className="h-11 w-11 rounded-full object-cover" /> : <span className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-soft font-semibold text-violet">{(a.name || "?")[0]}</span>}

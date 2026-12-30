@@ -14,7 +14,7 @@ import { ScrollText, Search } from "lucide-react";
 import Modal from "../components/Modal";
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
-import { isAdmin, isAlpha } from "../lib/roles";
+import { isAdmin, isManager } from "../lib/roles";
 import { logActivity } from "../lib/activityLog";
 import { activityApi, usersApi } from "../lib/api";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -27,7 +27,7 @@ export default function AdminActivityLog() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get("ref") || "");
 
-  const allowed = isAdmin(profile) || isAlpha(profile);
+  const allowed = isAdmin(profile) || isManager(profile);
 
   useEffect(() => {
     if (!allowed) return;
@@ -159,7 +159,7 @@ export default function AdminActivityLog() {
   if (!allowed) {
     return (
       <p className="text-sm text-text-muted">
-        Only Admin and Alpha Agents can view the activity log.
+        Only Admin and Managers can view the activity log.
       </p>
     );
   }

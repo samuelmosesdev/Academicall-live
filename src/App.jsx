@@ -1,3 +1,8 @@
+import AdminUtmeBank from './pages/AdminUtmeBank';
+import PolicyGate from './components/PolicyGate';
+import AccessCards, { RedeemCard } from './pages/AccessCards';
+import FeatureAccess from './pages/FeatureAccess';
+import StaffResponsibilities from './pages/StaffResponsibilities';
 import MoreNavigation from "./pages/MoreNavigation";
 import { canonicalStudentPath } from "./lib/programmeRoute";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
@@ -22,8 +27,8 @@ import AdminUserDetail from "./pages/AdminUserDetail";
 import AdminDocuments from "./pages/AdminDocuments";
 import AdminCbtBuilder from "./pages/AdminCbtBuilder";
 import AdminCourses from "./pages/AdminCourses";
-import AdminAgents from "./pages/AdminAgents";
-import AdminAgentActivity from "./pages/AdminAgentActivity";
+import AdminStaff from "./pages/AdminStaff";
+import AdminStaffActivity from "./pages/AdminStaffActivity";
 import AdminPayments from "./pages/AdminPayments";
 import AdminSettings from "./pages/AdminSettings";
 import AdminAnnouncements from "./pages/AdminAnnouncements";
@@ -39,9 +44,9 @@ import AdminAcademics from "./pages/AdminAcademics";
 import AdminAcademicCatalog from "./pages/AdminAcademicCatalog";
 import AdminAuditLog from "./pages/AdminAuditLog";
 import AdminNotifications from "./pages/AdminNotifications";
-import AgentLayout from "./pages/AgentLayout";
-import AgentDashboard from "./pages/AgentDashboard";
-import AgentSettings from "./pages/AgentSettings";
+import StaffLayout from "./pages/StaffLayout";
+import StaffDashboard from "./pages/StaffDashboard";
+import StaffSettings from "./pages/StaffSettings";
 import StudentSettings from "./pages/StudentSettings";
 import UserLayout from "./pages/UserLayout";
 import UserDashboard from "./pages/UserDashboard";
@@ -194,6 +199,9 @@ export default function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="access" element={<AdminStaffAccess />} />
+              <Route path="access-cards" element={<ProtectedRoute requiredRole="cap:payments.review"><AccessCards /></ProtectedRoute>} />
+              <Route path="feature-access" element={<ProtectedRoute requiredRole="cap:settings.manage"><FeatureAccess /></ProtectedRoute>} />
+              <Route path="responsibilities" element={<StaffResponsibilities />} />
               <Route path="files" element={<DocumentCenter />} />
               <Route path="users/:userId" element={<AdminUserDetail />} />
               <Route path="users/:userId/activity" element={<AdminUserActivity />} />
@@ -202,12 +210,13 @@ export default function App() {
               <Route path="governance/academic-catalog" element={<AdminAcademicCatalog />} />
               <Route path="audit-log" element={<AdminAuditLog />} />
               <Route path="notifications" element={<AdminNotifications />} />
-              <Route path="agents" element={<AdminAgents />} />
-              <Route path="agents/:agentId" element={<AdminAgentActivity />} />
+              <Route path="staff" element={<AdminStaff />} />
+              <Route path="staff/:staffId" element={<AdminStaffActivity />} />
               <Route path="documents" element={<StudentOnly><AdminDocuments /></StudentOnly>} />
               <Route path="courses" element={<StudentOnly><AdminCourses /></StudentOnly>} />
               <Route path="academics" element={<AdminAcademics />} />
               <Route path="cbt-builder" element={<AdminCbtBuilder />} />
+              <Route path="utme-bank" element={<ProtectedRoute requiredRole="cap:utme.manage"><AdminUtmeBank /></ProtectedRoute>} />
               <Route path="payments" element={<AdminPayments />} />
               <Route path="requests" element={<AdminRequests />} />
               <Route path="activity-log" element={<AdminActivityLog />} />
@@ -222,14 +231,15 @@ export default function App() {
             </Route>
 
             <Route
-              path="/agent"
+              path="/staff"
               element={
-                <ProtectedRoute requiredRole={["agent", "alphaAgent"]}>
-                  <AgentLayout />
+                <ProtectedRoute requiredRole={["support", "manager", "editor"]}>
+                  <StaffLayout />
                 </ProtectedRoute>
               }
             >
-              <Route index element={<AgentDashboard />} />
+              <Route index element={<StaffDashboard />} />
+              <Route path="responsibilities" element={<StaffResponsibilities />} />
               <Route
                 path="documents"
                 element={
@@ -328,7 +338,7 @@ export default function App() {
               />
               <Route path="feeds" element={<StaffFeedPage />} />
               <Route path="staff-chat" element={<StaffChat />} />
-              <Route path="settings" element={<AgentSettings />} />
+              <Route path="settings" element={<StaffSettings />} />
               <Route path="profile" element={<StaffProfile />} />
               <Route
                 path="users"
@@ -382,13 +392,14 @@ export default function App() {
               <Route path="/house/:houseId/t/:threadId" element={<AspirantHouse />} />
               <Route path="/choices" element={<ProtectedRoute requiredRole="aspirant"><AspirantChoices /></ProtectedRoute>} />
               <Route path="/profile" element={<StudentProfile />} />
-              <Route path="/reading-hub" element={<StudentOnly><StudentDocuments /></StudentOnly>} />
-              <Route path="/reading-hub/doc/:docId" element={<StudentOnly><DocumentReader /></StudentOnly>} />
-              <Route path="/reading-hub/:courseCode" element={<StudentOnly><StudentCourseReading /></StudentOnly>} />
-              <Route path="/practice" element={<StudentPractice />} />
+              <Route path="/reading-hub" element={<StudentOnly><PolicyGate feature="library.read"><StudentDocuments /></PolicyGate></StudentOnly>} />
+              <Route path="/reading-hub/doc/:docId" element={<StudentOnly><PolicyGate feature="library.read"><DocumentReader /></PolicyGate></StudentOnly>} />
+              <Route path="/reading-hub/:courseCode" element={<StudentOnly><PolicyGate feature="library.read"><StudentCourseReading /></PolicyGate></StudentOnly>} />
+              <Route path="/practice" element={<PolicyGate feature="practice.start"><StudentPractice /></PolicyGate>} />
               <Route path="/utme" element={<UtmeCbt />} />
+              <Route path="/redeem" element={<RedeemCard />} />
               <Route path="/upgrade" element={<StudentUpgrade />} />
-              <Route path="/timetable" element={<StudentOnly><StudentTimetable /></StudentOnly>} />
+              <Route path="/timetable" element={<StudentOnly><PolicyGate feature="timetable.view"><StudentTimetable /></PolicyGate></StudentOnly>} />
               <Route path="/notifications" element={<StudentNotifications />} />
               <Route path="/notifications/archived" element={<ArchivedNotifications />} />
               <Route path="/courses" element={<StudentOnly><StudentCourses /></StudentOnly>} />

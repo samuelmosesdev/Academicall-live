@@ -20,7 +20,7 @@ export default function AdminUserDetail() {
   const { user: adminUser, profile: adminProfile } = useAuth();
   const [catalogInstitution, setCatalogInstitution] = useState("uofa");
   const { faculties, departmentsFor, programsFor } = useAcademicCatalog(catalogInstitution);
-  const backPath = location.pathname.startsWith("/agent") ? "/agent/users" : "/admin/users";
+  const backPath = location.pathname.startsWith("/staff") ? "/staff/users" : "/admin/users";
   const [user, setUser] = useState(null);
   const [viewerInfo, setViewerInfo] = useState({ canManage: false });
   const [loading, setLoading] = useState(true);
@@ -204,8 +204,8 @@ export default function AdminUserDetail() {
   const canPassword = manage && can(adminProfile, "users.password");
   const canSuspend = manage && can(adminProfile, "users.suspend");
   const canDelete = manage && can(adminProfile, "users.delete");
-  const canRep = manage && can(adminProfile, "users.courseRep") && !["admin", "alphaAgent", "agent"].includes(user.role);
-  const activityPath = location.pathname.startsWith("/agent") ? null : `/admin/users/${userId}/activity`;
+  const canRep = manage && can(adminProfile, "users.courseRep") && !["admin", "manager", "support", "editor"].includes(user.role);
+  const activityPath = location.pathname.startsWith("/staff") ? null : `/admin/users/${userId}/activity`;
   const profileRows = [
     ["Faculty", user.faculty], ["Department", user.department], ["Level", user.level],
     ["Matric", user.matricNumber], ["Phone", user.phone], ["Email verified", user.emailVerified ? "Yes" : "No"],

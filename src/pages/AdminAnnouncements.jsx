@@ -236,7 +236,7 @@ export default function AdminAnnouncements() {
                 <select className={fieldClass + " max-w-xs"} value={audience} onChange={(e) => setAudience(e.target.value)}>
                   <option value="all">All users</option>
                   <option value="students">Students</option>
-                  <option value="agents">Agents</option>
+                  <option value="staff">Staff</option>
                 </select>
                 <label className="flex items-center gap-2 text-sm text-text-secondary">
                   <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />

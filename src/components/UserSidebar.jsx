@@ -1,4 +1,3 @@
-import { useTheme } from "../context/ThemeContext";
 import { Crown, Lock } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { userNavigation, navigationActive } from "../lib/userNavigation";
@@ -10,7 +9,6 @@ import SidebarFooter from "./SidebarFooter";
 
 
 export default function UserSidebar({ onNavigate }) {
-  const { isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, user } = useAuth();
@@ -27,7 +25,7 @@ export default function UserSidebar({ onNavigate }) {
   return (
     <aside className="sidebar-ink flex h-full w-[16.5rem] shrink-0 flex-col overflow-y-auto px-3 pb-5 pt-7">
       <button type="button" onClick={() => go("/home")} className="px-3 pb-3 text-left" aria-label="Dashboard">
-        <img src={isDark ? "/brand/logo-horizontal-reversed.png" : "/brand/logo-horizontal.png"} alt="Academicall" className="h-[22px] w-auto" />
+        <img src="/brand/logo-horizontal-reversed.png" alt="Academicall" className="h-[22px] w-auto" />
       </button>
 
       <nav className="flex-1">
