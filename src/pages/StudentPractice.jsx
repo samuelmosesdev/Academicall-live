@@ -393,7 +393,7 @@ export default function StudentPractice() {
               Free plan · max {FREE_LIMITS.practiceQuestions} questions per set
             </p>
             <p className="text-xs text-ink-muted">
-              Timed quizzes and full banks unlock with Pro.
+              Practice stays within your programme. Pro adds timed quizzes and larger sets.
             </p>
           </div>
           <Link
@@ -425,6 +425,8 @@ export default function StudentPractice() {
           </div>
 
           <select
+            aria-label="Faculty"
+            disabled={!pro && !!profile?.faculty}
             value={faculty}
             onChange={(e) => {
               setFaculty(e.target.value);
@@ -441,10 +443,11 @@ export default function StudentPractice() {
           </select>
 
           <select
+            aria-label="Programme"
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
             className={fieldClass}
-            disabled={!faculty}
+            disabled={!faculty || (!pro && !!getAcademicScope(profile))}
           >
             <option value="">All programs</option>
             {departments.map((programOption) => (
@@ -498,9 +501,12 @@ export default function StudentPractice() {
             No practice sets match your filters
           </p>
           <p className="mt-1 text-sm text-ink-muted">
-            Try clearing filters, or ask an admin to add questions with proper
-            course codes.
+            {pro ? "No published sets match this programme and level. Try viewing all available sets." : "No published sets match your programme and filters. Try another level or check back for new questions."}
           </p>
+          <button type="button" className="mt-3 rounded-lg border border-border-light px-3 py-2 text-sm font-medium text-teal" onClick={() => {
+            setSearch(""); setDifficulty("all"); setLevel("");
+            if (pro) { setFaculty(""); setDepartment(""); }
+          }}>{pro ? "View all available sets" : "Clear search and level filters"}</button>
         </div>
       )}
 
