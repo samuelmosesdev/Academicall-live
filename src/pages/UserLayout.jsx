@@ -62,7 +62,7 @@ function UserLayoutShell() {
         />
 
         {/* More breathing room on mobile */}
-        <main onTouchStart={e=>{if(e.touches.length!==1||e.target.closest('input,textarea,button,a,[role="slider"],.overflow-x-auto,.board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={swipeEnd} className={programmeLayout ? "programme-main" : "animate-stitch-in mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10"}>
+        <main onTouchStart={e=>{if(e.touches.length!==1||e.target.closest('[data-exam-workspace],input,textarea,button,a,[role="slider"],.overflow-x-auto,.board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={swipeEnd} className={programmeLayout ? "programme-main" : "animate-stitch-in mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10"}>
           <FeatureBoundary><Outlet /></FeatureBoundary>
         </main>
       </div>

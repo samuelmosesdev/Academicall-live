@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   XCircle,
   Timer,
-  Cloud,
   Keyboard,
   Lightbulb,
   Calculator,
@@ -49,6 +48,12 @@ export default function CbtExamWorkspace({
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
 
   const q = questions[currentIdx];
+  // A session replaces a scrolled course list; each question must start in view.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setShowHint(false);
+  }, [q?.id]);
+
   const selected = answers[q?.id];
   const isFlagged = flagged.has(q?.id);
 
@@ -112,7 +117,7 @@ export default function CbtExamWorkspace({
   if (!q) return null;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FBF9F4] text-[#0F0326]">
+    <div data-exam-workspace className="min-h-[calc(100vh-4rem)] bg-[#FBF9F4] text-[#0F0326]">
       <ExamTools />
       {/* Sticky telemetry */}
       <div className="sticky top-0 z-30 border-b border-[#D6CFC2]/30 bg-white/95 shadow-sm backdrop-blur-md">
@@ -124,10 +129,6 @@ export default function CbtExamWorkspace({
                 Question {currentIdx + 1}
               </span>
               <span className="text-xs text-[#433B5A]">/ {questions.length}</span>
-            </div>
-            <div className="hidden items-center gap-1.5 rounded-lg bg-[#F4F3FD] px-2.5 py-1.5 text-xs text-[#433B5A] sm:flex">
-              <Cloud size={14} className="text-aqua-deep" />
-              Auto-saving
             </div>
             <div className="flex items-center gap-2 text-xs">
               <span className="rounded-lg bg-[#E9E9FC] px-2 py-1">
