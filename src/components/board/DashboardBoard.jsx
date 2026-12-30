@@ -1,3 +1,5 @@
+import { useFeatures } from "../../lib/features";
+import InlineText from '../InlineText';
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Building2, ChevronLeft, ChevronRight, ClipboardCheck, Library } from "lucide-react";
@@ -42,8 +44,8 @@ export function Slide({ slide, background, greeting }) {
       {bg && <BoardImage src={bg} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[80%_center] opacity-45" />}
       <div className={`absolute inset-0 bg-gradient-to-r ${t.shade}`} />
       <div className={`relative flex h-full flex-col justify-end p-7 sm:p-10 ${t.text}`}>
-        {slide.title && <h2 className="max-w-xl font-display text-[2rem] font-[360] leading-[1.04] tracking-[-0.03em] sm:text-[2.6rem]">{slide.title}</h2>}
-        {slide.body && <p className={`mt-3 max-w-lg text-[0.98rem] leading-relaxed ${t.sub}`}>{slide.body}</p>}
+        {slide.title && <h2 className="max-w-xl font-display text-[2rem] font-[360] leading-[1.04] tracking-[-0.03em] sm:text-[2.6rem]"><InlineText>{slide.title}</InlineText></h2>}
+        {slide.body && <p className={`mt-3 max-w-lg text-[0.98rem] leading-relaxed ${t.sub}`}><InlineText>{slide.body}</InlineText></p>}
         <SlideCta slide={slide} className={`mt-6 inline-flex w-fit items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${t.btn}`} />
       </div>
     </div>
@@ -56,6 +58,7 @@ export function Slide({ slide, background, greeting }) {
  * or full-bleed designs with no text. With nothing curated it greets the student.
  */
 export default function DashboardBoard({ profile, firstName, institution, meta, nextLine }) {
+  const {isOn}=useFeatures();
   const navigate = useNavigate();
   const [board, setBoard] = useState(null);
   const [i, setI] = useState(0);
@@ -91,8 +94,8 @@ export default function DashboardBoard({ profile, firstName, institution, meta, 
         <h1 className="mt-4 font-display text-[2.3rem] font-[350] leading-[1.02] tracking-[-0.035em] sm:text-[3rem]">Welcome back, <span className="serif-i text-lemon">{firstName}.</span></h1>
         <p className="mt-3 max-w-md text-[0.96rem] leading-relaxed text-white/65">{nextLine}</p>
         <div className="mt-7 flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => navigate("/reading-hub")} className="inline-flex items-center gap-2 rounded-full bg-lemon px-5 py-3 text-sm font-semibold text-midnight transition hover:brightness-105"><Library size={15} /> Continue reading</button>
-          <button type="button" onClick={() => navigate("/practice")} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"><ClipboardCheck size={15} /> Practice CBT</button>
+          {isOn("readingHub")&&<button type="button" onClick={() => navigate("/reading-hub")} className="inline-flex items-center gap-2 rounded-full bg-lemon px-5 py-3 text-sm font-semibold text-midnight transition hover:brightness-105"><Library size={15} /> Continue reading</button>}
+          {isOn("practice")&&<button type="button" onClick={() => navigate("/practice")} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"><ClipboardCheck size={15} /> Practice CBT</button>}
         </div>
       </div>
     </div>

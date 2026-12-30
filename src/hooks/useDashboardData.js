@@ -1,3 +1,4 @@
+import { featureRequestError } from '../lib/featureRequestError';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { adminStatsApi, documentsApi, activityApi, subscriptionsApi } from "../lib/api";
@@ -60,7 +61,7 @@ export function useDashboardData() {
       setDocumentsCount(0);
       setRecentActivity([]);
       setActiveSubscriptions(0);
-      setError(err.message || "Failed to load dashboard data.");
+      setError(featureRequestError(err).message);
     } finally {
       setLoading(false);
     }

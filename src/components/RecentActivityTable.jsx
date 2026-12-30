@@ -78,6 +78,7 @@ export default function RecentActivityTable({ activity, onAddUser, onAddStaff, o
 }
 
 function ActionButton({ icon: Icon, label, onClick }) {
+  if(!onClick)return null;
   return (
     <button
       onClick={onClick}

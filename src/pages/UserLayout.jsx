@@ -1,3 +1,5 @@
+import FeatureBoundary from "../components/FeatureBoundary";
+import { useFeatures } from "../lib/features";
 import "../mobile-navigation.css";
 import { bottomNavigation, activeBottomDestination } from "../lib/userNavigation";
 import MobileBottomNav from "../components/MobileBottomNav";
@@ -24,6 +26,7 @@ export default function UserLayout() {
 }
 
 function UserLayoutShell() {
+  const { isOn } = useFeatures();
   const { pathname } = useLocation();
   const programmeLayout = pathname === "/programme" || pathname.startsWith("/programme/");
   const { profile, unreadCount } = useUserDashboardData();
@@ -36,8 +39,8 @@ function UserLayoutShell() {
     if(!start||e.changedTouches.length!==1)return;
     const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
     if(Math.abs(dx)<100||Math.abs(dy)>50||window.innerWidth>1023)return;
-    const items=[...bottomNavigation(profile),{to:'/more'}];
-    const index=items.findIndex(i=>i.to===activeBottomDestination(profile,pathname));
+    const items=[...bottomNavigation(profile,isOn),{to:'/more'}];
+    const index=items.findIndex(i=>i.to===activeBottomDestination(profile,pathname,isOn));
     if(index>=0&&items[index+(dx<0?1:-1)])navigate(items[index+(dx<0?1:-1)].to);
   }
 
@@ -60,7 +63,7 @@ function UserLayoutShell() {
 
         {/* More breathing room on mobile */}
         <main onTouchStart={e=>{if(e.touches.length!==1||e.target.closest('input,textarea,button,a,[role="slider"],.overflow-x-auto,.board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={swipeEnd} className={programmeLayout ? "programme-main" : "animate-stitch-in mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10"}>
-          <Outlet />
+          <FeatureBoundary><Outlet /></FeatureBoundary>
         </main>
       </div>
       <MobileBottomNav />

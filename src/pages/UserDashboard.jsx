@@ -1,3 +1,4 @@
+import { useFeatures } from "../lib/features";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -51,10 +52,11 @@ const field =
   "w-full rounded-xl border border-border-light bg-card-light px-3 py-2 text-sm text-ink focus:border-teal focus:outline-none";
 
 export default function UserDashboard() {
+  const { isOn } = useFeatures();
   const navigate = useNavigate();
   const { user, profile, authMode } = useAuth();
   const { kpis, loading } = useUserDashboardData();
-  const { practiceSets, loading: cbtLoading } = useCbtData({ withQuestions: true });
+  const { practiceSets, loading: cbtLoading } = useCbtData({ withQuestions: isOn("practice") });
 
   const [feedTab, setFeedTab] = useState("department"); // department | general
   const [deptPosts, setDeptPosts] = useState([]);
@@ -531,7 +533,7 @@ export default function UserDashboard() {
       </section>
 
       {/* Compact practice strip */}
-      <section>
+      {isOn("practice") && (<section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink-muted">Practice sets</h2>
           <button
@@ -571,7 +573,7 @@ export default function UserDashboard() {
             </button>
           ))}
         </div>
-      </section>
+      </section>)}
     </div>
   );
 }

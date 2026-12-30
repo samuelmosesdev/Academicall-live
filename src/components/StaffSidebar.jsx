@@ -1,3 +1,5 @@
+import { useFeatures } from "../lib/features";
+import { adminControlIsActive } from "../lib/featureAvailability";
 import { useTheme } from "../context/ThemeContext";
 import {
   GraduationCap,
@@ -53,6 +55,7 @@ const NAV_ITEMS = [
 
 export default function StaffSidebar({ onNavigate }) {
   const { isDark } = useTheme();
+  const { isUserFeatureOn } = useFeatures();
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, logout } = useAuth();
@@ -88,7 +91,7 @@ export default function StaffSidebar({ onNavigate }) {
       </div>
 
       <nav className="flex-1 space-y-1">
-        {NAV_ITEMS.filter((item) => (!item.caps || canAny(profile, ...item.caps)) && (!item.duty || [].concat(item.duty).some((d) => hasTag(profile, d)))).map(({ label, icon: Icon, to }) => {
+        {NAV_ITEMS.filter((item) => adminControlIsActive(item.to.replace(/^\/staff(?=\/|$)/,"/admin"),isUserFeatureOn) && (!item.caps || canAny(profile, ...item.caps)) && (!item.duty || [].concat(item.duty).some((d) => hasTag(profile, d)))).map(({ label, icon: Icon, to }) => {
           const isActive =
             to === "/staff"
               ? location.pathname === "/staff"

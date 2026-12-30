@@ -116,7 +116,7 @@ export function useCbtData({ withQuestions = false } = {}) {
   }, [authMode]);
 
   useEffect(() => {
-    if (!withQuestions || authMode !== "api") return;
+    if (!withQuestions || authMode !== "api") { setQuestions([]); setQuestionsLoading(false); return; }
     let alive = true;
     setQuestionsLoading(true);
     questionsApi.list().then(({ questions: list = [] }) => {

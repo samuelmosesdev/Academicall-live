@@ -1,3 +1,4 @@
+import { useFeatures } from "../lib/features";
 import { Crown, Lock } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { userNavigation, navigationActive } from "../lib/userNavigation";
@@ -11,6 +12,7 @@ import SidebarFooter from "./SidebarFooter";
 export default function UserSidebar({ onNavigate }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isOn } = useFeatures();
   const { profile, user } = useAuth();
   const pro = isPro(profile);
   const aspirant = profile?.role === "aspirant";
@@ -29,7 +31,7 @@ export default function UserSidebar({ onNavigate }) {
       </button>
 
       <nav className="flex-1">
-        {userNavigation(profile).map((item) => {
+        {userNavigation(profile,isOn).map((item) => {
           if (item.section) return <p key={item.section} className="nav-section">{item.section}</p>;
           const { label, icon: Icon, to, proOnly, badgeKey } = item;
           const isActive = navigationActive(to, location.pathname);

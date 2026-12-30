@@ -1,3 +1,5 @@
+import { useFeatures } from "../lib/features";
+import { adminControlIsActive } from "../lib/featureAvailability";
 import { Fragment, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
@@ -59,6 +61,7 @@ const NAV_ITEMS = [
 ];
 
 export default function Sidebar({ onNavigate }) {
+  const { isUserFeatureOn } = useFeatures();
   const location = useLocation();
   const aside = useRef(null);
   useEffect(()=>{
@@ -86,7 +89,7 @@ export default function Sidebar({ onNavigate }) {
       </div>
 
       <nav className="flex-1 space-y-1">
-        {NAV_ITEMS.map(({ label, icon: Icon, to, section }) => {
+        {NAV_ITEMS.filter(item=>adminControlIsActive(item.to,isUserFeatureOn)).map(({ label, icon: Icon, to, section }) => {
           const isActive =
             to === "/admin"
               ? location.pathname === "/admin"

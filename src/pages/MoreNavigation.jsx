@@ -1,3 +1,4 @@
+import { useFeatures } from "../lib/features";
 import { Link } from "react-router-dom";
 import { Crown, Lock } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -6,9 +7,10 @@ import { destinationDescriptions, userNavigation } from "../lib/userNavigation";
 import SidebarFooter from "../components/SidebarFooter";
 
 export default function MoreNavigation() {
+  const { isOn } = useFeatures();
   const { profile } = useAuth();
   const groups = [];
-  for (const item of userNavigation(profile)) {
+  for (const item of userNavigation(profile,isOn)) {
     if (item.section) groups.push({ name: item.section, items: [] });
     else groups[groups.length - 1].items.push(item);
   }
@@ -22,7 +24,7 @@ export default function MoreNavigation() {
         </Link>)}
       </div>
     </section>)}
-    {!pro && profile?.role !== "aspirant" && <Link to="/upgrade" className="more-destination-card" aria-label="Upgrade to Pro"><span className="more-card-icon"><Crown size={21} /></span><span><strong>Upgrade to Pro</strong><small>Explore the existing Pro study tools.</small></span></Link>}
+    {!pro && isOn("upgrade") && profile?.role !== "aspirant" && <Link to="/upgrade" className="more-destination-card" aria-label="Upgrade to Pro"><span className="more-card-icon"><Crown size={21} /></span><span><strong>Upgrade to Pro</strong><small>Explore the existing Pro study tools.</small></span></Link>}
     <section className="more-account" aria-label="Theme and account"><h2>Theme & account</h2><SidebarFooter /></section>
   </div>;
 }

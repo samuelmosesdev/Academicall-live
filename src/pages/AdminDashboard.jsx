@@ -1,3 +1,4 @@
+import { useFeatures } from "../lib/features";
 import { useNavigate, Link } from "react-router-dom";
 import {
   Users,
@@ -19,6 +20,7 @@ import StaffFeed from "../components/StaffFeed";
 export default function AdminDashboard() {
   const { kpis, freeVsPaid, userGrowth, recentActivity, loading, error, retry } =
     useDashboardData();
+  const {isUserFeatureOn}=useFeatures();
   const navigate = useNavigate();
 
   if (loading) {
@@ -98,7 +100,7 @@ export default function AdminDashboard() {
           activity={recentActivity}
           onAddUser={() => navigate("/admin/users")}
           onAddStaff={() => navigate("/admin/staff")}
-          onCreateCbt={() => navigate("/admin/cbt-builder")}
+          onCreateCbt={isUserFeatureOn("practice") ? () => navigate("/admin/cbt-builder") : undefined}
           onUploadAnnouncement={() => navigate("/admin/announcements")}
         />
       </section>

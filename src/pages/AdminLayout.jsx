@@ -1,3 +1,4 @@
+import FeatureBoundary from "../components/FeatureBoundary";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
@@ -24,7 +25,7 @@ export default function AdminLayout() {
         <Topbar search={search} onSearchChange={setSearch} onMenu={() => setMobileNavOpen(true)} />
 
         <main className="animate-stitch-in mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
-          <Outlet />
+          <FeatureBoundary admin><Outlet /></FeatureBoundary>
         </main>
       </div>
     </div>

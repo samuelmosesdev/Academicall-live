@@ -1,3 +1,4 @@
+import { USER_ROUTE_FEATURES } from './featureAvailability.js';
 import {
   Feather,
   LayoutDashboard,
@@ -67,8 +68,9 @@ const ASPIRANT_NAV = [
 
 
 /** One role-aware destination list for desktop navigation and mobile More. */
-export function userNavigation(profile) {
+export function userNavigation(profile, isOn = () => true) {
   return (profile?.role === "aspirant" ? ASPIRANT_NAV : NAV_ITEMS).filter((item) => {
+    if (item.to && !isOn(USER_ROUTE_FEATURES[item.to])) return false;
     if (item.courseRepOnly) return profile?.role === "courseRep";
     if (item.newsAgentOnly) return isNewsAgent(profile);
     if (item.secretaryOnly) return isSecretary(profile);
@@ -81,17 +83,17 @@ export function navigationActive(destination, pathname) {
   return pathname === destination || (destination !== "/home" && destination !== "/notifications" && pathname.startsWith(destination + "/"));
 }
 
-export function bottomNavigation(profile) {
+export function bottomNavigation(profile, isOn = () => true) {
   const aspirant = profile?.role === "aspirant";
   const targets = aspirant ? [["/home", "Home"], ["/house", "House"], ["/choices", "Choices"], ["/utme", "UTME"]]
     : [["/home", "Home"], ["/programme", "Programme"], ["/materials", "Library"], ["/groups", "Groups"]];
-  const available = userNavigation(profile);
-  return targets.map(([to, label]) => ({ ...available.find((item) => item.to === to), to, label }));
+  const available = userNavigation(profile, isOn);
+  return targets.filter(([to])=>available.some(item=>item.to===to)).map(([to, label]) => ({ ...available.find((item) => item.to === to), to, label }));
 }
 
-export function activeBottomDestination(profile, pathname) {
-  if (profile?.role !== "aspirant" && pathname.startsWith("/reading-hub/doc/")) return "/materials";
-  return bottomNavigation(profile).find((item) => navigationActive(item.to, pathname))?.to || "/more";
+export function activeBottomDestination(profile, pathname, isOn = () => true) {
+  if (profile?.role !== "aspirant" && pathname.startsWith("/reading-hub/doc/") && isOn("materials")) return "/materials";
+  return bottomNavigation(profile, isOn).find((item) => navigationActive(item.to, pathname))?.to || "/more";
 }
 
 export const destinationDescriptions = {

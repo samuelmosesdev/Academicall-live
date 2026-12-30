@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import {
   User,
   Palette,
-  Bell,
-  BookOpen,
   Crown,
   Link2,
   Save,
@@ -24,13 +22,6 @@ import { getAcademicScope } from "../lib/academicScope";
 const fieldClass =
   "w-full rounded-lg border border-border-light bg-surface-light px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-teal focus:outline-none";
 
-const DEFAULT_PREFS = {
-  notifAnnouncements: true,
-  notifClassReminders: true,
-  defaultReminderMinutes: 15,
-  defaultPracticeSize: 15,
-  showDashboardTips: true,
-};
 
 export default function StudentSettings() {
   const { user, profile, logout, refreshProfile } = useAuth();
@@ -39,7 +30,6 @@ export default function StudentSettings() {
   const pro = isPro(profile);
 
   const [name, setName] = useState("");
-  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -52,15 +42,9 @@ export default function StudentSettings() {
   useEffect(() => {
     if (!profile) return;
     setName(profile.name || "");
-    setPrefs({
-      ...DEFAULT_PREFS,
-      ...(profile.settings || {}),
-    });
+
   }, [profile]);
 
-  function setPref(key, value) {
-    setPrefs((p) => ({ ...p, [key]: value }));
-  }
 
   async function saveProfile(e) {
     e.preventDefault();
@@ -71,14 +55,6 @@ export default function StudentSettings() {
     try {
       await usersApi.updateMe({
         name: name.trim(),
-        settings: {
-          notifAnnouncements: !!prefs.notifAnnouncements,
-          notifClassReminders: !!prefs.notifClassReminders,
-          defaultReminderMinutes: Number(prefs.defaultReminderMinutes) || 15,
-          defaultPracticeSize: Number(prefs.defaultPracticeSize) || 15,
-          showDashboardTips: !!prefs.showDashboardTips,
-        },
-        settingsUpdatedAt: new Date().toISOString(),
       });
       await refreshProfile();
       setMsg("Settings saved.");
@@ -118,9 +94,7 @@ export default function StudentSettings() {
     navigate("/", { replace: true });
   }
 
-  async function enableBrowserNotifications() {
-    document.getElementById('browser-notifications')?.scrollIntoView({behavior:'smooth'});
-  }
+
 
   const section = "rounded-2xl border border-border-light bg-card-light p-5 space-y-4";
   const heading = "flex items-center gap-2 text-sm font-semibold text-ink";
@@ -201,7 +175,7 @@ export default function StudentSettings() {
             className="inline-flex items-center gap-2 rounded-full bg-teal px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-60"
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-            Save account & preferences
+            Save account
           </button>
           <button
             type="button"
@@ -266,92 +240,6 @@ export default function StudentSettings() {
       </section>
 
       <PushSettings />
-      {/* 3. Notifications */}
-      <section className={section}>
-        <h2 className={heading}>
-          <Bell size={16} className="text-teal" /> Notifications
-        </h2>
-        <label className="flex items-center justify-between gap-3 text-sm text-ink">
-          <span>Announcement alerts</span>
-          <input
-            type="checkbox"
-            checked={!!prefs.notifAnnouncements}
-            onChange={(e) => setPref("notifAnnouncements", e.target.checked)}
-            className="h-4 w-4 rounded border-border-light"
-          />
-        </label>
-        <label className="flex items-center justify-between gap-3 text-sm text-ink">
-          <span>Class timetable reminders</span>
-          <input
-            type="checkbox"
-            checked={!!prefs.notifClassReminders}
-            onChange={(e) => setPref("notifClassReminders", e.target.checked)}
-            className="h-4 w-4 rounded border-border-light"
-          />
-        </label>
-        <div>
-          <label className="mb-1 block text-xs text-ink-muted">Default reminder time</label>
-          <select
-            value={prefs.defaultReminderMinutes}
-            onChange={(e) => setPref("defaultReminderMinutes", Number(e.target.value))}
-            className={fieldClass}
-          >
-            <option value={5}>5 minutes before</option>
-            <option value={10}>10 minutes before</option>
-            <option value={15}>15 minutes before</option>
-            <option value={30}>30 minutes before</option>
-            <option value={60}>1 hour before</option>
-          </select>
-        </div>
-        <button
-          type="button"
-          onClick={enableBrowserNotifications}
-          className="rounded-lg border border-border-light px-3 py-2 text-xs font-medium text-ink hover:bg-surface-light"
-        >
-          Allow browser notifications
-        </button>
-        <p className="text-xs text-ink-muted">
-          Click <strong>Save account & preferences</strong> above to store these choices.
-        </p>
-      </section>
-
-      {/* 4. Learning preferences */}
-      <section className={section}>
-        <h2 className={heading}>
-          <BookOpen size={16} className="text-teal" /> Learning preferences
-        </h2>
-        <div>
-          <label className="mb-1 block text-xs text-ink-muted">Default practice set size</label>
-          <select
-            value={prefs.defaultPracticeSize}
-            onChange={(e) => setPref("defaultPracticeSize", Number(e.target.value))}
-            className={fieldClass}
-          >
-            <option value={10}>10 questions</option>
-            <option value={15}>15 questions</option>
-            <option value={20}>20 questions</option>
-            <option value={30}>30 questions</option>
-          </select>
-          {!pro && (
-            <p className="mt-1 text-xs text-ink-muted">
-              Free plan is capped at {FREE_LIMITS.practiceQuestions} questions per set.
-            </p>
-          )}
-        </div>
-        <label className="flex items-center justify-between gap-3 text-sm text-ink">
-          <span>Show tips on dashboard</span>
-          <input
-            type="checkbox"
-            checked={!!prefs.showDashboardTips}
-            onChange={(e) => setPref("showDashboardTips", e.target.checked)}
-            className="h-4 w-4 rounded border-border-light"
-          />
-        </label>
-        <Link to="/courses" className="inline-flex text-sm font-medium text-teal hover:underline">
-          Manage my courses →
-        </Link>
-      </section>
-
       {/* 5. Subscription */}
       <section className={section}>
         <h2 className={heading}>
